@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; font-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Old Town Bhubaneswar</title>
+<link rel="icon" href="data:,">
+
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1916; color: #f3ece0; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#boot { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; padding: 24px; background: #1c1916; transition: opacity 0.6s; }
+#boot h1 { font-size: 26px; font-weight: 600; margin: 0; }
+#boot p { margin: 0; max-width: 34em; color: #cfc4b3; }
+#boot progress { width: min(320px, 70vw); height: 6px; margin: 6px auto; accent-color: #d9a05b; }
+#boot.done { opacity: 0; pointer-events: none; }
+#boot.failed progress { display: none; }
+@media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui"></div>
+<div id="boot" role="status" aria-live="polite">
+<h1>Old Town Bhubaneswar</h1>
+<p id="boot-text">Starting</p>
+<progress id="boot-bar" max="1" value="0"></progress>
+<noscript><p>This application needs JavaScript.</p></noscript>
+</div>
+<script type="module" src="./src/game/main.js"></script>
+<a style="position:fixed;z-index:15;bottom:0;right:0;padding:3px 7px;background:#191714df;color:#f7f4ed;font:11px system-ui;max-width:90vw" href="./credits.html" target="_blank" rel="noopener noreferrer">Pre-alpha · © OpenStreetMap contributors · Overture Maps Foundation · Credits &amp; data</a>
+</body>
+</html>

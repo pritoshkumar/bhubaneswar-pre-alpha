@@ -1,0 +1,1297 @@
+{
+ "schema": 1,
+ "generator": "src/materials/bake.mjs",
+ "version": "0.2.2",
+ "licence": "original work of this project",
+ "layout": {
+  "albedo": "RGBA8, rgb = sRGB colour, a = height 0..255 (heightRange = metres between 0 and 255)",
+  "normal": "RGBA8, r = normal x along +u, g = normal y along +v, 128 = 0, b = roughness, a = ambient occlusion; linear data",
+  "rows": "first row is v = 0 (bottom); upload without flipping",
+  "alpha": "not premultiplied; decode with src/materials/png.js or createImageBitmap(..., { premultiplyAlpha: \"none\", colorSpaceConversion: \"none\" })"
+ },
+ "macro": {
+  "file": "macro.png",
+  "size": 256,
+  "tile": 32,
+  "sha256": "0049461e1b0f78a8586d3598ca566d8825445963893e0682d44565999bccf8c6",
+  "bytes": 65031,
+  "layout": "rgb = colour multiplier / 128 (linear data), a = dirt and damp 0..255"
+ },
+ "layers": [
+  {
+   "id": 0,
+   "name": "sandstone_dark",
+   "size": 1024,
+   "tile": 3,
+   "mean": [
+    112,
+    98,
+    84
+   ],
+   "rough": 0.917,
+   "heightRange": 0.01911,
+   "files": {
+    "albedo": "00_sandstone_dark_albedo.png",
+    "normal": "00_sandstone_dark_normal.png"
+   },
+   "sha256": {
+    "albedo": "2bb598718be88331e09d8857be72d39bdecfacd5915762e26bf0449a710d41fa",
+    "normal": "421fd646a184a5729b01c0ba9f7410657affaa5bbfbd28dee025d07aba549180"
+   },
+   "bytes": {
+    "albedo": 1887582,
+    "normal": 2451696
+   }
+  },
+  {
+   "id": 1,
+   "name": "sandstone_red",
+   "size": 1024,
+   "tile": 3,
+   "mean": [
+    147,
+    123,
+    106
+   ],
+   "rough": 0.904,
+   "heightRange": 0.01777,
+   "files": {
+    "albedo": "01_sandstone_red_albedo.png",
+    "normal": "01_sandstone_red_normal.png"
+   },
+   "sha256": {
+    "albedo": "5d9c45cbc71958a89517c08ece0113613794042a3695ca4cafd570107ea324f3",
+    "normal": "a395e45a43b6066695c9edb1d9c8015a548bdb92e9761e86251c7dd9ce3b9d9f"
+   },
+   "bytes": {
+    "albedo": 1908203,
+    "normal": 2374381
+   }
+  },
+  {
+   "id": 2,
+   "name": "sandstone_carved",
+   "size": 1024,
+   "tile": 1.5,
+   "mean": [
+    125,
+    109,
+    93
+   ],
+   "rough": 0.92,
+   "heightRange": 0.02988,
+   "files": {
+    "albedo": "02_sandstone_carved_albedo.png",
+    "normal": "02_sandstone_carved_normal.png"
+   },
+   "sha256": {
+    "albedo": "b09ba5343a130a24bf9757ee52d2ca23eff88e0ff4ba15091d6b3758f2d6580f",
+    "normal": "d6550d63ad171112ad78d6fca8e1ee6c225cd889fc40a9b4659268b5ecf55aaa"
+   },
+   "bytes": {
+    "albedo": 1973902,
+    "normal": 2690132
+   }
+  },
+  {
+   "id": 3,
+   "name": "sandstone_plain",
+   "size": 1024,
+   "tile": 2.4,
+   "mean": [
+    147,
+    132,
+    114
+   ],
+   "rough": 0.9,
+   "heightRange": 0.01562,
+   "files": {
+    "albedo": "03_sandstone_plain_albedo.png",
+    "normal": "03_sandstone_plain_normal.png"
+   },
+   "sha256": {
+    "albedo": "4c2da979e51260a911a84704878d2e2db38146a7023b0e907b5df008eb4b234b",
+    "normal": "5e5d678edeeb0f482793f802fc19e11e35140c42a083ac4d0f476741bdc44ed1"
+   },
+   "bytes": {
+    "albedo": 1787275,
+    "normal": 2323950
+   }
+  },
+  {
+   "id": 4,
+   "name": "laterite",
+   "size": 1024,
+   "tile": 2.4,
+   "mean": [
+    120,
+    86,
+    69
+   ],
+   "rough": 0.966,
+   "heightRange": 0.01571,
+   "files": {
+    "albedo": "04_laterite_albedo.png",
+    "normal": "04_laterite_normal.png"
+   },
+   "sha256": {
+    "albedo": "40e55bad72079d650a839715e8a285f947f75384b4f8e3c590096c264064eb8b",
+    "normal": "358ac6e12fe58047e9a4dcaa19500c2e2c08c3559e90bb314cad99eeaef1bbf3"
+   },
+   "bytes": {
+    "albedo": 2414738,
+    "normal": 2947231
+   }
+  },
+  {
+   "id": 5,
+   "name": "stone_paving",
+   "size": 1024,
+   "tile": 2.4,
+   "mean": [
+    150,
+    141,
+    128
+   ],
+   "rough": 0.847,
+   "heightRange": 0.01663,
+   "files": {
+    "albedo": "05_stone_paving_albedo.png",
+    "normal": "05_stone_paving_normal.png"
+   },
+   "sha256": {
+    "albedo": "b3a3c82d1c0d30f3843a76c819fee48b509eacfb48e27d15543af5dd2f745cbe",
+    "normal": "f8e289c9aabe81e8137e6cb7c7d9234e98cc6c078d05fce0698e92aeba80bc4b"
+   },
+   "bytes": {
+    "albedo": 1799138,
+    "normal": 2445714
+   }
+  },
+  {
+   "id": 6,
+   "name": "stone_wet",
+   "size": 1024,
+   "tile": 2.4,
+   "mean": [
+    82,
+    84,
+    70
+   ],
+   "rough": 0.561,
+   "heightRange": 0.02002,
+   "files": {
+    "albedo": "06_stone_wet_albedo.png",
+    "normal": "06_stone_wet_normal.png"
+   },
+   "sha256": {
+    "albedo": "966f52707a8031056554bdfb1dc62e3204ec2cfde55909259ae8ba1e989a14ce",
+    "normal": "13515f115bcfac85d17f54b979aa7b2165c368a38b1b34c4c736d82740b7d77d"
+   },
+   "bytes": {
+    "albedo": 1833696,
+    "normal": 2604417
+   }
+  },
+  {
+   "id": 7,
+   "name": "limewash_stone",
+   "size": 1024,
+   "tile": 3,
+   "mean": [
+    206,
+    200,
+    186
+   ],
+   "rough": 0.901,
+   "heightRange": 0.00771,
+   "files": {
+    "albedo": "07_limewash_stone_albedo.png",
+    "normal": "07_limewash_stone_normal.png"
+   },
+   "sha256": {
+    "albedo": "b30dae8eacbc7bd5de873e6d04db36dea62ff016f3ed0b7ff5b7acb493d854f0",
+    "normal": "ea60603185f812112fd80299f008116b2bb7edfafee21cbc6ef706cd7387260c"
+   },
+   "bytes": {
+    "albedo": 1939347,
+    "normal": 1332851
+   }
+  },
+  {
+   "id": 8,
+   "name": "granite",
+   "size": 1024,
+   "tile": 2,
+   "mean": [
+    124,
+    121,
+    116
+   ],
+   "rough": 0.627,
+   "heightRange": 0.00148,
+   "files": {
+    "albedo": "08_granite_albedo.png",
+    "normal": "08_granite_normal.png"
+   },
+   "sha256": {
+    "albedo": "9aaeef9d2a8ff288d5b8c6d8fedc8e1d7397b48d881b90c53851bd57901c2628",
+    "normal": "480a5ac4ab055532898fafcbcdbdc84ff6439cb4b471c20f3e31574d78499c87"
+   },
+   "bytes": {
+    "albedo": 2157195,
+    "normal": 1703738
+   }
+  },
+  {
+   "id": 9,
+   "name": "rubble",
+   "size": 1024,
+   "tile": 2.4,
+   "mean": [
+    128,
+    116,
+    102
+   ],
+   "rough": 0.96,
+   "heightRange": 0.01768,
+   "files": {
+    "albedo": "09_rubble_albedo.png",
+    "normal": "09_rubble_normal.png"
+   },
+   "sha256": {
+    "albedo": "7eef8798657f3678bff2e5e096d39669cdbd74494709c36f69f7b869abd465e4",
+    "normal": "66b0ba5e97e64224078eb9e8485e7249c3a5b52c30951eb3dc5f5d8b81d6979a"
+   },
+   "bytes": {
+    "albedo": 2028429,
+    "normal": 1977240
+   }
+  },
+  {
+   "id": 10,
+   "name": "plaster_paint",
+   "size": 1024,
+   "tile": 3,
+   "mean": [
+    247,
+    244,
+    240
+   ],
+   "rough": 0.858,
+   "heightRange": 0.00279,
+   "files": {
+    "albedo": "10_plaster_paint_albedo.png",
+    "normal": "10_plaster_paint_normal.png"
+   },
+   "sha256": {
+    "albedo": "c908acd63304a6d1820ec8df59a4501b0b196758324daba4ffe6a0e8c532b1a6",
+    "normal": "c89ddb46405dd98ce11aa0816b324e297737c606a534382e9d84412425f6b7c5"
+   },
+   "bytes": {
+    "albedo": 1517285,
+    "normal": 851654
+   }
+  },
+  {
+   "id": 11,
+   "name": "plaster_stained",
+   "size": 1024,
+   "tile": 4,
+   "mean": [
+    233,
+    230,
+    222
+   ],
+   "rough": 0.876,
+   "heightRange": 0.0047,
+   "files": {
+    "albedo": "11_plaster_stained_albedo.png",
+    "normal": "11_plaster_stained_normal.png"
+   },
+   "sha256": {
+    "albedo": "4917de3ca6c8dd256681db0185f1749f2694c34bac8a1f144faf1c12630768b1",
+    "normal": "66f18c77ea6060b80fc87e5a802e81c8bec07ac950570511dc9dbfc0b416b280"
+   },
+   "bytes": {
+    "albedo": 1911267,
+    "normal": 1269656
+   }
+  },
+  {
+   "id": 12,
+   "name": "plaster_old",
+   "size": 1024,
+   "tile": 4,
+   "mean": [
+    220,
+    212,
+    196
+   ],
+   "rough": 0.932,
+   "heightRange": 0.00845,
+   "files": {
+    "albedo": "12_plaster_old_albedo.png",
+    "normal": "12_plaster_old_normal.png"
+   },
+   "sha256": {
+    "albedo": "3b55a7492b647ba01563c0ede434f35f1d97c6e263cb44b83672f9c88b04402a",
+    "normal": "e4380d8ffc5f5d522bf7be9252144b0e8b7c61f24fa47dca28c8ff0fad7958c2"
+   },
+   "bytes": {
+    "albedo": 1956312,
+    "normal": 1322999
+   }
+  },
+  {
+   "id": 13,
+   "name": "brick",
+   "size": 1024,
+   "tile": 2,
+   "mean": [
+    154,
+    110,
+    92
+   ],
+   "rough": 0.94,
+   "heightRange": 0.00511,
+   "files": {
+    "albedo": "13_brick_albedo.png",
+    "normal": "13_brick_normal.png"
+   },
+   "sha256": {
+    "albedo": "5970e7d82bed2467302928a026a29077241cd03f6be03228b2d355c56df10304",
+    "normal": "250e5391cf8c3fbd708219cb2ecc63bf9fa48ff215dd348c825bbd167729fa70"
+   },
+   "bytes": {
+    "albedo": 2281843,
+    "normal": 1732520
+   }
+  },
+  {
+   "id": 14,
+   "name": "concrete",
+   "size": 1024,
+   "tile": 3,
+   "mean": [
+    158,
+    156,
+    150
+   ],
+   "rough": 0.882,
+   "heightRange": 0.00462,
+   "files": {
+    "albedo": "14_concrete_albedo.png",
+    "normal": "14_concrete_normal.png"
+   },
+   "sha256": {
+    "albedo": "aef5b69fffda6e10c96aff4a586078b90c77f30efb2910c6e4f60dceb0814022",
+    "normal": "9e53eec9fba648c937fa40b8a2ab2d5b3a60821be171d4c904c802e7b7896ba0"
+   },
+   "bytes": {
+    "albedo": 1774350,
+    "normal": 930139
+   }
+  },
+  {
+   "id": 15,
+   "name": "mud_wall",
+   "size": 512,
+   "tile": 3,
+   "mean": [
+    147,
+    118,
+    91
+   ],
+   "rough": 0.97,
+   "heightRange": 0.00717,
+   "files": {
+    "albedo": "15_mud_wall_albedo.png",
+    "normal": "15_mud_wall_normal.png"
+   },
+   "sha256": {
+    "albedo": "f209390b60d854905b19af1d7d678039d73bd116477bd4528276dd4cbfe08272",
+    "normal": "29c3b50b1ff6ec6ff6a535664b57fd719d5e157f6bbc6619859134d4b610a784"
+   },
+   "bytes": {
+    "albedo": 526675,
+    "normal": 383023
+   }
+  },
+  {
+   "id": 16,
+   "name": "tile_ceramic",
+   "size": 512,
+   "tile": 1.2,
+   "mean": [
+    245,
+    244,
+    241
+   ],
+   "rough": 0.27,
+   "heightRange": 0.0021,
+   "files": {
+    "albedo": "16_tile_ceramic_albedo.png",
+    "normal": "16_tile_ceramic_normal.png"
+   },
+   "sha256": {
+    "albedo": "7419c98cb0be1b92bb54a6d0e9cd5f1ff09880a7361ddbc1cd59ecba1a17a112",
+    "normal": "a82b65b960f261c69c1ba8c1a1912a69eff3cddfeafa9cffb85849d4ade8e613"
+   },
+   "bytes": {
+    "albedo": 161558,
+    "normal": 95321
+   }
+  },
+  {
+   "id": 17,
+   "name": "terrace",
+   "size": 512,
+   "tile": 3,
+   "mean": [
+    146,
+    136,
+    123
+   ],
+   "rough": 0.927,
+   "heightRange": 0.00454,
+   "files": {
+    "albedo": "17_terrace_albedo.png",
+    "normal": "17_terrace_normal.png"
+   },
+   "sha256": {
+    "albedo": "5595bd04ca7d72646c86b195800f32857924a928d1079bb10e992ac452d1c2aa",
+    "normal": "380514d63a33bc90b653b0ba51d27715642da540bdbe83b3054915b6a3becbc9"
+   },
+   "bytes": {
+    "albedo": 535702,
+    "normal": 299955
+   }
+  },
+  {
+   "id": 18,
+   "name": "red_oxide",
+   "size": 512,
+   "tile": 2,
+   "mean": [
+    136,
+    68,
+    55
+   ],
+   "rough": 0.529,
+   "heightRange": 0.00204,
+   "files": {
+    "albedo": "18_red_oxide_albedo.png",
+    "normal": "18_red_oxide_normal.png"
+   },
+   "sha256": {
+    "albedo": "9a3121bab688e4706605bd3c3e5a3cb78115a5743ae63c5e5b67500e1f011f00",
+    "normal": "5517c673e6baaab9739aa1f19c9d75ed9e7bc18c01ae2750bd092ccda1df9f25"
+   },
+   "bytes": {
+    "albedo": 408191,
+    "normal": 371737
+   }
+  },
+  {
+   "id": 19,
+   "name": "stone_marble",
+   "size": 512,
+   "tile": 1.8,
+   "mean": [
+    222,
+    220,
+    214
+   ],
+   "rough": 0.31,
+   "heightRange": 0.00115,
+   "files": {
+    "albedo": "19_stone_marble_albedo.png",
+    "normal": "19_stone_marble_normal.png"
+   },
+   "sha256": {
+    "albedo": "0ef63eae626ed1f5dd5afb9c012accd4e3657d3edad6691efacc288a7af36510",
+    "normal": "4fa16f0cc19dc4eae603e6377b81ed731d98c5df6d6edebfaba776e1c6ddf4c2"
+   },
+   "bytes": {
+    "albedo": 204700,
+    "normal": 144101
+   }
+  },
+  {
+   "id": 20,
+   "name": "asphalt",
+   "size": 1024,
+   "tile": 4,
+   "mean": [
+    84,
+    83,
+    82
+   ],
+   "rough": 0.931,
+   "heightRange": 0.00315,
+   "files": {
+    "albedo": "20_asphalt_albedo.png",
+    "normal": "20_asphalt_normal.png"
+   },
+   "sha256": {
+    "albedo": "4ffd46b2ec17185656dbbc498ad204ed9c695a8b33c06e0bdc450baafd464167",
+    "normal": "218df4155d1c1597cfdb91aaeb16280ecf2b24ae09bc417a545e3a8dcd1168dd"
+   },
+   "bytes": {
+    "albedo": 2762058,
+    "normal": 2680905
+   }
+  },
+  {
+   "id": 21,
+   "name": "asphalt_worn",
+   "size": 1024,
+   "tile": 6,
+   "mean": [
+    109,
+    102,
+    93
+   ],
+   "rough": 0.959,
+   "heightRange": 0.00965,
+   "files": {
+    "albedo": "21_asphalt_worn_albedo.png",
+    "normal": "21_asphalt_worn_normal.png"
+   },
+   "sha256": {
+    "albedo": "65c960454139a0a606dbddf575cd23803fa3a5d693864b12efc1ed39fb598203",
+    "normal": "531b08fbe7052310864b9dd2428fd0cdb7580a68e2565bca4ab4e5a3c663373e"
+   },
+   "bytes": {
+    "albedo": 2599996,
+    "normal": 2723721
+   }
+  },
+  {
+   "id": 22,
+   "name": "concrete_road",
+   "size": 1024,
+   "tile": 4,
+   "mean": [
+    146,
+    138,
+    126
+   ],
+   "rough": 0.895,
+   "heightRange": 0.00418,
+   "files": {
+    "albedo": "22_concrete_road_albedo.png",
+    "normal": "22_concrete_road_normal.png"
+   },
+   "sha256": {
+    "albedo": "84ecd2e572fcf36b49f5b6f92c9d4caf2881483b9aa6d66c61fa8aa905883e23",
+    "normal": "ad81ba703e028bb7ec8bad255900526e181f8a7b6f9de6bfa6fef6552964c5da"
+   },
+   "bytes": {
+    "albedo": 2367951,
+    "normal": 2095353
+   }
+  },
+  {
+   "id": 23,
+   "name": "paver_block",
+   "size": 1024,
+   "tile": 1.2,
+   "mean": [
+    140,
+    130,
+    118
+   ],
+   "rough": 0.867,
+   "heightRange": 0.00703,
+   "files": {
+    "albedo": "23_paver_block_albedo.png",
+    "normal": "23_paver_block_normal.png"
+   },
+   "sha256": {
+    "albedo": "600c60527b54ff91f73caa1d73f57f4441a1e767c488c15750b3a80171ac7230",
+    "normal": "25c8bbffe1e70e49707140c1c7884f0723af455dd74015d28290dfa3c82d0412"
+   },
+   "bytes": {
+    "albedo": 2002202,
+    "normal": 2005357
+   }
+  },
+  {
+   "id": 24,
+   "name": "earth",
+   "size": 1024,
+   "tile": 5,
+   "mean": [
+    120,
+    104,
+    90
+   ],
+   "rough": 0.901,
+   "heightRange": 0.01578,
+   "files": {
+    "albedo": "24_earth_albedo.png",
+    "normal": "24_earth_normal.png"
+   },
+   "sha256": {
+    "albedo": "5b6001630142570636a33550a13cac336d9e54eb17e90196f813b32101e0d6d4",
+    "normal": "7ca136ceaee8e4d7b9f844843264c3320308fe99b8a0a0e84b39c2e53bbf2763"
+   },
+   "bytes": {
+    "albedo": 2092090,
+    "normal": 2345242
+   }
+  },
+  {
+   "id": 25,
+   "name": "dust_verge",
+   "size": 1024,
+   "tile": 5,
+   "mean": [
+    140,
+    123,
+    107
+   ],
+   "rough": 0.98,
+   "heightRange": 0.01937,
+   "files": {
+    "albedo": "25_dust_verge_albedo.png",
+    "normal": "25_dust_verge_normal.png"
+   },
+   "sha256": {
+    "albedo": "1412bcb44eb5f40fec6360bcb7a7abdebd2ace6c9d6f910ae7bc4e8b9d891b5c",
+    "normal": "fb769e7b68106a120315c4d564d62d5da3818ac89e67c21e4f22d480ade09348"
+   },
+   "bytes": {
+    "albedo": 2291527,
+    "normal": 2448633
+   }
+  },
+  {
+   "id": 26,
+   "name": "grass",
+   "size": 1024,
+   "tile": 4,
+   "mean": [
+    104,
+    109,
+    69
+   ],
+   "rough": 0.97,
+   "heightRange": 0.04109,
+   "files": {
+    "albedo": "26_grass_albedo.png",
+    "normal": "26_grass_normal.png"
+   },
+   "sha256": {
+    "albedo": "bf256d01eba0bfde612c3c1d8d5d6255ed62cc9ff288c228c66c1b6ecf3b9dab",
+    "normal": "511c8727537206ab333ac9821cf47556771970a4dbb21461af89f89354e1b369"
+   },
+   "bytes": {
+    "albedo": 3259518,
+    "normal": 3425048
+   }
+  },
+  {
+   "id": 27,
+   "name": "garden_soil",
+   "size": 512,
+   "tile": 3,
+   "mean": [
+    95,
+    79,
+    64
+   ],
+   "rough": 0.98,
+   "heightRange": 0.05327,
+   "files": {
+    "albedo": "27_garden_soil_albedo.png",
+    "normal": "27_garden_soil_normal.png"
+   },
+   "sha256": {
+    "albedo": "58f33eeb3ab0f0fc4ff6882bea2b6c4153773cc7c6f91b41c5ea60b44f40d2cf",
+    "normal": "d999554aad19617eb09666a248eb8ed9b4540d3da8367fc401b45e4c9fe4c217"
+   },
+   "bytes": {
+    "albedo": 566096,
+    "normal": 723158
+   }
+  },
+  {
+   "id": 28,
+   "name": "drain",
+   "size": 512,
+   "tile": 2,
+   "mean": [
+    70,
+    68,
+    62
+   ],
+   "rough": 0.68,
+   "heightRange": 0.01462,
+   "files": {
+    "albedo": "28_drain_albedo.png",
+    "normal": "28_drain_normal.png"
+   },
+   "sha256": {
+    "albedo": "edaec4cf8a9b5706f056e840dc156fa98d8985651ab4ea2d7b617696d3bede84",
+    "normal": "a383c0d2d2be0255eab451135c8fb45169586519421b74f0b6a18e75e4898397"
+   },
+   "bytes": {
+    "albedo": 361285,
+    "normal": 498925
+   }
+  },
+  {
+   "id": 29,
+   "name": "road_paint",
+   "size": 512,
+   "tile": 2,
+   "mean": [
+    216,
+    212,
+    204
+   ],
+   "rough": 0.769,
+   "heightRange": 0.00225,
+   "files": {
+    "albedo": "29_road_paint_albedo.png",
+    "normal": "29_road_paint_normal.png"
+   },
+   "sha256": {
+    "albedo": "ee48ddcd00c17896aca52659a7417ff0155663cf7bff7129a654138a4e9412fb",
+    "normal": "f7908a71fcc6470ef1580a797625f6c477e122368c52ef2e1cd576babf00e141"
+   },
+   "bytes": {
+    "albedo": 733808,
+    "normal": 637897
+   }
+  },
+  {
+   "id": 30,
+   "name": "roof_tile",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    124,
+    85,
+    67
+   ],
+   "rough": 0.94,
+   "heightRange": 0.09155,
+   "files": {
+    "albedo": "30_roof_tile_albedo.png",
+    "normal": "30_roof_tile_normal.png"
+   },
+   "sha256": {
+    "albedo": "fd19777ab9ce6769da3792e85ffc1df51638ae14bc560e71948d6e24572667cb",
+    "normal": "7ca07fee87fc2a1164d5d13de275686e6a536e78fa3ce15792d54fa5a5eef3db"
+   },
+   "bytes": {
+    "albedo": 497649,
+    "normal": 297990
+   }
+  },
+  {
+   "id": 31,
+   "name": "thatch",
+   "size": 512,
+   "tile": 2,
+   "mean": [
+    138,
+    121,
+    94
+   ],
+   "rough": 1,
+   "heightRange": 0.01601,
+   "files": {
+    "albedo": "31_thatch_albedo.png",
+    "normal": "31_thatch_normal.png"
+   },
+   "sha256": {
+    "albedo": "1248e9acf3ee141293fe9f2d49e5dd307133a0c6e0c42cbe13073805eeb46d28",
+    "normal": "53838526a08d0a2f6f6787c8df63138ee88a08ce4c3e7b236970581e21b698b4"
+   },
+   "bytes": {
+    "albedo": 653860,
+    "normal": 671803
+   }
+  },
+  {
+   "id": 32,
+   "name": "tin_sheet",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    160,
+    164,
+    166
+   ],
+   "rough": 0.516,
+   "heightRange": 0.02136,
+   "files": {
+    "albedo": "32_tin_sheet_albedo.png",
+    "normal": "32_tin_sheet_normal.png"
+   },
+   "sha256": {
+    "albedo": "37379e0ea1dc62db957d269543fce1981ff7a44e69a69cf9467509f5b2f41cd2",
+    "normal": "a34385d068dbebe6f5d749c684b9f0ef792dda9cc0eaacf33bae71b243cd1dcc"
+   },
+   "bytes": {
+    "albedo": 246062,
+    "normal": 151877
+   }
+  },
+  {
+   "id": 33,
+   "name": "asbestos_sheet",
+   "size": 512,
+   "tile": 1.8,
+   "mean": [
+    150,
+    148,
+    142
+   ],
+   "rough": 0.93,
+   "heightRange": 0.0498,
+   "files": {
+    "albedo": "33_asbestos_sheet_albedo.png",
+    "normal": "33_asbestos_sheet_normal.png"
+   },
+   "sha256": {
+    "albedo": "e7ef5d99acb95064f9f47dc675ca77b6a02ab0f5ef1cbf26b626957d8c73351a",
+    "normal": "db159002a3b92a826d8a6d1f91cd2b68bfc6c756a421ac696c43cee94f7a35d7"
+   },
+   "bytes": {
+    "albedo": 387705,
+    "normal": 254367
+   }
+  },
+  {
+   "id": 34,
+   "name": "wood_old",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    96,
+    70,
+    50
+   ],
+   "rough": 0.87,
+   "heightRange": 0.00976,
+   "files": {
+    "albedo": "34_wood_old_albedo.png",
+    "normal": "34_wood_old_normal.png"
+   },
+   "sha256": {
+    "albedo": "46e7491f8cbb2a77a6c419475805301072e1caf351133f19c8a99f44d76532ce",
+    "normal": "7ef9674f7a5b5823d09c04396a54d595a2564c15b11d1665eb1bfb0f8c5f2661"
+   },
+   "bytes": {
+    "albedo": 231277,
+    "normal": 210185
+   }
+  },
+  {
+   "id": 35,
+   "name": "wood_paint",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    233,
+    230,
+    225
+   ],
+   "rough": 0.645,
+   "heightRange": 0.00436,
+   "files": {
+    "albedo": "35_wood_paint_albedo.png",
+    "normal": "35_wood_paint_normal.png"
+   },
+   "sha256": {
+    "albedo": "86d431f31b6905e40f0aa564ed1d38898220b7aa67e96d8a1a97846ae4c2d903",
+    "normal": "5e2f53f384b10a4f7706c98450895eb6723f0c8ca5bdb9968808082b6757919e"
+   },
+   "bytes": {
+    "albedo": 319995,
+    "normal": 207044
+   }
+  },
+  {
+   "id": 36,
+   "name": "metal_paint",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    247,
+    245,
+    242
+   ],
+   "rough": 0.519,
+   "heightRange": 0.00078,
+   "files": {
+    "albedo": "36_metal_paint_albedo.png",
+    "normal": "36_metal_paint_normal.png"
+   },
+   "sha256": {
+    "albedo": "92eda44a9d012461c076ad78ebe2e6b9f19db31a9b7cb3fc50512ea9d220d672",
+    "normal": "b9f589fa8f2a4253d8f940b0e5bf7c47c81d92a5d4a83fb276bcee9109fbfa2b"
+   },
+   "bytes": {
+    "albedo": 235488,
+    "normal": 150196
+   }
+  },
+  {
+   "id": 37,
+   "name": "shutter",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    233,
+    230,
+    225
+   ],
+   "rough": 0.55,
+   "heightRange": 0.0118,
+   "files": {
+    "albedo": "37_shutter_albedo.png",
+    "normal": "37_shutter_normal.png"
+   },
+   "sha256": {
+    "albedo": "ae7c4dc008b7366db99779050b3ff206da03cd64f432404eb15662f6fd747e5a",
+    "normal": "df8d608cbcb66db1029fdbbdcfdcc5b85f23354ff70003e795470b92981e8d91"
+   },
+   "bytes": {
+    "albedo": 233663,
+    "normal": 163035
+   }
+  },
+  {
+   "id": 38,
+   "name": "metal_rust",
+   "size": 512,
+   "tile": 1.6,
+   "mean": [
+    118,
+    78,
+    56
+   ],
+   "rough": 0.897,
+   "heightRange": 0.00235,
+   "files": {
+    "albedo": "38_metal_rust_albedo.png",
+    "normal": "38_metal_rust_normal.png"
+   },
+   "sha256": {
+    "albedo": "5febdd44e12eb96b4c739349e87a9aa98ea2244153811406c88855aa8e05b7f5",
+    "normal": "d8548ac864240e1b73448c975081ceac7fa70b519033c02eecb3bb2bdfae6c03"
+   },
+   "bytes": {
+    "albedo": 502702,
+    "normal": 507577
+   }
+  },
+  {
+   "id": 39,
+   "name": "brass",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    190,
+    146,
+    70
+   ],
+   "rough": 0.391,
+   "heightRange": 0.00067,
+   "files": {
+    "albedo": "39_brass_albedo.png",
+    "normal": "39_brass_normal.png"
+   },
+   "sha256": {
+    "albedo": "c98e51e1899e0d383d941d5a05dd0143491c49cfda599ca68a71b4cc584934ef",
+    "normal": "ba2d3dcc533603896bec9a63348c15aaa6618f3aa4d7b579440ea456302e40fe"
+   },
+   "bytes": {
+    "albedo": 352975,
+    "normal": 239171
+   }
+  },
+  {
+   "id": 40,
+   "name": "cloth",
+   "size": 512,
+   "tile": 1.2,
+   "mean": [
+    245,
+    243,
+    239
+   ],
+   "rough": 0.95,
+   "heightRange": 0.00844,
+   "files": {
+    "albedo": "40_cloth_albedo.png",
+    "normal": "40_cloth_normal.png"
+   },
+   "sha256": {
+    "albedo": "e90432374c3a1e0486a9948c8d5b1a0fc51326faea31d8c835beba8277424394",
+    "normal": "616c0a7858eaa77e1640f7eca00d6cd82533f953fe908d4ae2fd586583ba6523"
+   },
+   "bytes": {
+    "albedo": 452230,
+    "normal": 486529
+   }
+  },
+  {
+   "id": 41,
+   "name": "plastic",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    246,
+    245,
+    242
+   ],
+   "rough": 0.478,
+   "heightRange": 0.00089,
+   "files": {
+    "albedo": "41_plastic_albedo.png",
+    "normal": "41_plastic_normal.png"
+   },
+   "sha256": {
+    "albedo": "9cafad57ce00497d51f0d042ea946edfb0f28085eb1fe1d9707fba230e042507",
+    "normal": "e6502172ab612ea24b80518885c6a9413922a72be4eb8c943ab52168c39900ff"
+   },
+   "bytes": {
+    "albedo": 215042,
+    "normal": 146288
+   }
+  },
+  {
+   "id": 42,
+   "name": "rubber",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    34,
+    34,
+    35
+   ],
+   "rough": 0.892,
+   "heightRange": 0.00072,
+   "files": {
+    "albedo": "42_rubber_albedo.png",
+    "normal": "42_rubber_normal.png"
+   },
+   "sha256": {
+    "albedo": "abe08a9553bce83603cb4454255c14d5217738775a2184bd17dc23b6b22961f7",
+    "normal": "901acf27c0ffddd7396fa3b52caac8ccef9a01bfdaf3d35b638dc2d026c7ee15"
+   },
+   "bytes": {
+    "albedo": 378603,
+    "normal": 330327
+   }
+  },
+  {
+   "id": 43,
+   "name": "skin",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    246,
+    240,
+    236
+   ],
+   "rough": 0.68,
+   "heightRange": 0.00079,
+   "files": {
+    "albedo": "43_skin_albedo.png",
+    "normal": "43_skin_normal.png"
+   },
+   "sha256": {
+    "albedo": "cdadedda469c63c1f98906182cbea5287f926056b3598e984fa00437b086c8af",
+    "normal": "6b390f56cd62d884c797a767f5b27df19919dd851c9e170585099554ef310b40"
+   },
+   "bytes": {
+    "albedo": 405253,
+    "normal": 288595
+   }
+  },
+  {
+   "id": 44,
+   "name": "hair",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    229,
+    227,
+    224
+   ],
+   "rough": 0.56,
+   "heightRange": 0.00321,
+   "files": {
+    "albedo": "44_hair_albedo.png",
+    "normal": "44_hair_normal.png"
+   },
+   "sha256": {
+    "albedo": "e85faa18dbd2b6d4f57ef60c2807e5bcc1f049257cefa49bbfcdbf45ee927b18",
+    "normal": "8f87699f9d0549909aa1896e12e80b3cfc331f77b3cbd711111527b3bea78026"
+   },
+   "bytes": {
+    "albedo": 163971,
+    "normal": 131497
+   }
+  },
+  {
+   "id": 45,
+   "name": "bark",
+   "size": 512,
+   "tile": 1.5,
+   "mean": [
+    108,
+    97,
+    84
+   ],
+   "rough": 0.96,
+   "heightRange": 0.00723,
+   "files": {
+    "albedo": "45_bark_albedo.png",
+    "normal": "45_bark_normal.png"
+   },
+   "sha256": {
+    "albedo": "8efaac3ba3e0ac5917e544741f5148aae040ab9ce779277db0d08604cee71b73",
+    "normal": "65a833fc0fcdb4954d3c37a048c02e7d02a839844b311d50d02b150af8b545f6"
+   },
+   "bytes": {
+    "albedo": 569154,
+    "normal": 619762
+   }
+  },
+  {
+   "id": 46,
+   "name": "flat",
+   "size": 512,
+   "tile": 1,
+   "mean": [
+    255,
+    255,
+    255
+   ],
+   "rough": 0.8,
+   "heightRange": 0.00001,
+   "files": {
+    "albedo": "46_flat_albedo.png",
+    "normal": "46_flat_normal.png"
+   },
+   "sha256": {
+    "albedo": "c588201e42de0b67ce6bddf8c316a33727248c0d0eee6e4ee419d7acda2e3384",
+    "normal": "69f07fb47ab9cd96c9295e80e1dce4d3d6601f148755e38c7e5425fa0e667c09"
+   },
+   "bytes": {
+    "albedo": 2198,
+    "normal": 2201
+   }
+  },
+  {
+   "id": 47,
+   "name": "glass_dark",
+   "size": 512,
+   "tile": 2,
+   "mean": [
+    46,
+    54,
+    58
+   ],
+   "rough": 0.143,
+   "heightRange": 0.00032,
+   "files": {
+    "albedo": "47_glass_dark_albedo.png",
+    "normal": "47_glass_dark_normal.png"
+   },
+   "sha256": {
+    "albedo": "7ca062bfc39302e8b270d3cb40ef0aa95a78f5b4b50d71ea4693657dda062696",
+    "normal": "622f605024954f194e14c9337e42017b82b3ab02fce28cc192ae2623512109ad"
+   },
+   "bytes": {
+    "albedo": 158017,
+    "normal": 107918
+   }
+  },
+  {
+   "id": 48,
+   "name": "leaf_ground",
+   "size": 512,
+   "tile": 3,
+   "mean": [
+    114,
+    95,
+    74
+   ],
+   "rough": 0.96,
+   "heightRange": 0.02407,
+   "files": {
+    "albedo": "48_leaf_ground_albedo.png",
+    "normal": "48_leaf_ground_normal.png"
+   },
+   "sha256": {
+    "albedo": "2a265c9c6fe89a8d29e144765887191a472c95b67164efd861e09c26678657f3",
+    "normal": "cdd7ac914bbf17b3cc71f95d543daf6a400a41ad9bb3800a4fe801d2b2a15ec7"
+   },
+   "bytes": {
+    "albedo": 662890,
+    "normal": 713080
+   }
+  },
+  {
+   "id": 49,
+   "name": "flower",
+   "size": 512,
+   "tile": 0.6,
+   "mean": [
+    234,
+    229,
+    219
+   ],
+   "rough": 0.92,
+   "heightRange": 0.01907,
+   "files": {
+    "albedo": "49_flower_albedo.png",
+    "normal": "49_flower_normal.png"
+   },
+   "sha256": {
+    "albedo": "269a16f2946e8b1120c77a003d73e65fbc540f9534ce28422a369431b9d383e5",
+    "normal": "62807f0a32482537fd874d43e8f73004e2e578a71aca2f6abffa6afd9e323721"
+   },
+   "bytes": {
+    "albedo": 610496,
+    "normal": 807024
+   }
+  },
+  {
+   "id": 55,
+   "name": "bark_palm",
+   "size": 512,
+   "tile": 1.5,
+   "mean": [
+    120,
+    111,
+    98
+   ],
+   "rough": 0.95,
+   "heightRange": 0.00515,
+   "files": {
+    "albedo": "55_bark_palm_albedo.png",
+    "normal": "55_bark_palm_normal.png"
+   },
+   "sha256": {
+    "albedo": "61e9f043654dee54ae070030aee00a55f5ef062cd42b2dc84b1903f16c07b634",
+    "normal": "27bb2cd7cc16d4a92b7634d4733702097b5c8e37921ecd616804b3c540ba0bd5"
+   },
+   "bytes": {
+    "albedo": 566888,
+    "normal": 434111
+   }
+  }
+ ]
+}

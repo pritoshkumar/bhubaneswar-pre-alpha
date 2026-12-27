@@ -1,0 +1,158 @@
+{
+  "comment": "Read by the 'About this model' page and by tools/integrate/ledger.mjs, which writes LEDGER.md. Hashes are SHA-256.",
+  "shipped": [
+    {
+      "id": "osm",
+      "title": "OpenStreetMap data",
+      "use": "streets, water, parks, temple outlines, names, places and 40-odd building outlines",
+      "author": "OpenStreetMap contributors",
+      "licence": "Open Database License 1.0",
+      "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "obtained": "regional extract 'eastern-zone' by Geofabrik, state of 2026-12-23T21:21:27Z, cropped offline",
+      "sources": [
+        {
+          "file": "eastern-zone-261223.osm.pbf",
+          "sha256": "b8c182fe7987b6df01fc4488f517e7aa81346fcb2e73f64a9f5ff507922073c1",
+          "shipped": false
+        },
+        {
+          "file": "data/raw/osm/bbsr_crop_261223/crop_extract.json",
+          "shipped": false,
+          "sha256": "57a2ef8ecbb6a9c116b493290130c8ac4b62bc8de3aeb0cf292f59b2b6844390"
+        }
+      ],
+      "changes": "cropped, projected to metres, streets cut at junctions, widths and surfaces added where the map has none; every added value is marked 'modelled'"
+    },
+    {
+      "id": "overture",
+      "title": "Overture Maps buildings, release 2026-12-16.0",
+      "use": "most building outlines (roofs traced by machines from overhead images)",
+      "author": "Overture Maps Foundation; Google Open Buildings (2024-04-16); Microsoft ML Buildings",
+      "licence": "Open Database License 1.0",
+      "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "Overture Maps Foundation, overturemaps.org; Google Open Buildings; Microsoft Global ML Building Footprints",
+      "url": "https://overturemaps.org",
+      "obtained": "one query for this area; Google Open Buildings is an open dataset, no Google Maps, Google Earth or Street View content was used",
+      "sources": [
+        {
+          "file": "data/raw/overture/buildings_detail_2026-12-16.0.geojson",
+          "shipped": false,
+          "sha256": "8a54f6ec4a6ea9b70e8b767e2cac13735fdb1e94f06e20eb23d20841ce9b18a4"
+        }
+      ],
+      "changes": "checked against OpenStreetMap, doubtful outlines held back, party walls joined; heights, floors, use and appearance are modelled"
+    },
+    {
+      "id": "copernicus_dem",
+      "title": "Copernicus DEM GLO-30 (WorldDEM-30)",
+      "use": "ground heights",
+      "author": "European Union and ESA (Copernicus); DLR e.V.; Airbus Defence and Space GmbH",
+      "licence": "Licence for the use of the Copernicus WorldDEM-30",
+      "licenceUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+      "licenceFile": "LICENSES/Copernicus-WorldDEM-30.txt",
+      "attribution": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "obtained": "one window of the public tile N20 E085, three requests, 4.5 MB; no other terrain source was used",
+      "sources": [
+        {
+          "file": "data/raw/dem/copernicus_glo30_context.npy",
+          "shipped": false,
+          "sha256": "3c929ec7ae21c548e1d5df5738497481e7dd2a907b65883ab37509542392dc30"
+        }
+      ],
+      "changes": "roofs and trees filtered out of the surface model, smoothed, temple courts and tank banks made level; the result is modelled ground, not a survey"
+    },
+    {
+      "id": "world",
+      "title": "World data of this model (data/world/*.json)",
+      "use": "derived database made from the three sources above",
+      "author": "this project",
+      "licence": "Open Database License 1.0",
+      "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "Contains information from OpenStreetMap and Overture Maps, made available under the Open Database License. Ground heights: see Copernicus DEM",
+      "url": null,
+      "obtained": "built by pipeline/world",
+      "sources": [],
+      "changes": "you may copy, change and share this database under the same licence; the ground heights in it stay under the Copernicus licence, whose notice has to go along"
+    },
+    {
+      "id": "three",
+      "title": "three.js 0.188.0",
+      "use": "drawing library",
+      "author": "three.js authors",
+      "licence": "MIT",
+      "licenceUrl": "https://opensource.org/license/mit",
+      "licenceFile": "LICENSES/three-MIT.txt",
+      "attribution": "Copyright © 2010-2026 three.js authors",
+      "url": "https://threejs.org",
+      "obtained": "npm package, integrity checked, kept in vendor/three",
+      "sources": [
+        {
+          "file": "vendor/three/build/three.core.js",
+          "shipped": true,
+          "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7"
+        },
+        {
+          "file": "vendor/three/build/three.module.js",
+          "shipped": true,
+          "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d"
+        }
+      ],
+      "changes": "none"
+    },
+    {
+      "id": "noto",
+      "title": "Noto Sans Oriya Bold",
+      "use": "Odia and Latin lettering on signs and in the interface",
+      "author": "The Noto Project Authors",
+      "licence": "SIL Open Font License 1.1",
+      "licenceUrl": "https://openfontlicense.org",
+      "licenceFile": "LICENSES/NotoSansOriya-OFL.txt",
+      "attribution": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/oriya)",
+      "url": "https://github.com/notofonts/oriya",
+      "obtained": "copied from a verified local file, kept in vendor/fonts",
+      "sources": [
+        {
+          "file": "vendor/fonts/NotoSansOriya-Bold.ttf",
+          "shipped": true,
+          "sha256": "ed8a9d7f5bd9e38bc810ac7897605e5abaecd935fe0f6fd36145338107362412"
+        }
+      ],
+      "changes": "none; sign pictures are drawn with it"
+    },
+    {
+      "id": "own",
+      "title": "Models, surface textures, people, vehicles, signs and program code",
+      "use": "everything you see that is not map data",
+      "author": "this project",
+      "licence": "original work of this project, all rights with the project owner",
+      "licenceUrl": null,
+      "attribution": null,
+      "url": null,
+      "obtained": "generated by code in this folder; no photograph, scan or model of others is included",
+      "sources": [],
+      "changes": "not applicable"
+    }
+  ],
+  "toolsNotShipped": [
+    {
+      "title": "pyosmium 4.4.0",
+      "use": "reading the OpenStreetMap extract",
+      "licence": "BSD-2-Clause",
+      "sha256": "0dbf5e72b057744d297e65d3bcce2ca0159820952f3cfd26328db7fd41b4f07e"
+    },
+    {
+      "title": "Python packages (numpy, scipy, shapely, pyproj, networkx, Pillow, opencv, matplotlib, pytest, fontTools)",
+      "use": "building and checking the data",
+      "licence": "their own open licences; nothing of them is shipped"
+    },
+    {
+      "title": "overturemaps command line tool",
+      "use": "the one query for building outlines",
+      "licence": "MIT"
+    }
+  ],
+  "referencesOnly": "Photographs, museum and government pages were looked at to learn how things look and how large they are. None was copied into this project. The list with links: workers/independent_landmark_review/reference_ledger.json and docs/references/. Odia words on the signs are spelled after dictionary and encyclopedia entries (Odia and English Wiktionary, Odia and English Wikipedia, Polyglot Club, iLanguages) and after the name tags of OpenStreetMap; single words and names were taken as facts, no text was copied. Every word with its source: workers/source_odia_signs/evidence/texts.md."
+}
