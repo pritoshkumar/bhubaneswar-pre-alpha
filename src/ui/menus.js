@@ -1,6 +1,7 @@
 // The sheets: start, pause, settings, controls, save and load, new walk, about, quit. Native controls throughout, so every
 // page works with the keyboard alone and with a screen reader. What the buttons do is in index.js (`act`).
 import { aboutSections } from './about.js';
+import { eligibleDestination } from './direct.js';
 import { focusables, setText, trapTab } from './dom.js';
 import { clock, longDate, stamp } from './format.js';
 import { ACTIONS, keyLabel } from './input.js';
@@ -15,7 +16,7 @@ const SLOTS = 2;
  *        importFile(file), licences() } - functions that may return { ok, text }.
  * facts(): { started, canRecover, layout, canSetFov }
  */
-export function createMenus({ dom, root, world, session, settings, input, saves, act, facts }) {
+export function createMenus({ dom, root, world, session, settings, input, saves, act, facts, places }) {
   const { el, button, name } = dom;
   const veil = el('div.veil');
   const sheet = el('section.sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'otb-title' });
@@ -54,6 +55,7 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
       return [
         heading(T.title), el('p.lead', {}, T.tagline), message(),
         carryOn ? el('div.bar', {}, carryOn) : null,
+        el('div.bar', {}, link('Choose a destination', 'direct')),
         ...startChoice(act.start, T.menu.start),
         menu(link(T.menu.settings, 'settings'), link(T.menu.controls, 'controls'), link(T.menu.saves, 'saves'), link(T.menu.about, 'about'), button(T.menu.quit, act.quit)),
         el('p.foot', {}, T.menu.silent),
@@ -64,12 +66,31 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
       heading(T.menu.pause), message(),
       menu(
         button(T.menu.resume, act.resume, { main: true }),
-        button(T.map.title, act.openMap),
+        button([T.map.title, el('small', {}, 'Directions and quick travel')], act.openMap),
         facts().canRecover ? button([T.menu.stuck, el('small', {}, T.menu.stuckNote)], () => tell(act.recover())) : null,
         link(T.menu.saves, 'saves'), link(T.menu.settings, 'settings'), link(T.menu.controls, 'controls'), link(T.menu.restart, 'restart'), link(T.menu.about, 'about'),
         button(T.menu.quit, act.quit),
       ),
     ],
+
+    direct() {
+      const buttons = places.goals.map(({ id, en, or }) => {
+        const dest = eligibleDestination(world, session.nav, id);
+        const p = dest && act.arrival(id);
+        if (!p) return null;
+        const distance = Math.round(Math.hypot(p.x - dest.at[0], p.z - dest.at[1]));
+        return button([...name(en, or), el('small', {}, `${distance} m from the map marker`)], () => {
+          if (eligibleDestination(world, session.nav, id)) return act.direct(id);
+          tell({ ok: false, text: 'This destination is unavailable.' });
+        });
+      });
+      return [
+        heading('Choose a destination'),
+        el('p', {}, 'Choose a place to start walking immediately on a nearby street or path. Distances are straight lines to map markers.'),
+        message(), el('div.bar', {}, back()), menu(...buttons),
+        el('p.foot', {}, 'Only places with a verified outdoor start are listed.'), el('div.bar', {}, back()),
+      ];
+    },
 
     restart: () => [heading(T.menu.restart), el('p', {}, T.menu.restartNote), message(), ...startChoice(act.restart, T.menu.again)],
 

@@ -8,6 +8,7 @@
 // a position or a mode.
 import { installStyle } from './css.js';
 import { createDom, download, setText } from './dom.js';
+import { directStart, goDirect } from './direct.js';
 import { createGuide } from './guide.js';
 import { createHud } from './hud.js';
 import { createHudModel } from './hud_model.js';
@@ -71,14 +72,18 @@ export function createUi({ root, world, nav, session, renderer = null, storage =
 
   const input = createInput({ onCommand: command });
   input.setBindings(settings.keys);
-  const map = createMapScreen({ dom, root: box, win, world, nav, places, guide, settings, act: { close: resume, guideTo, follow: followTour, skip: () => guide.skip(player()), stop: () => guide.stop() } });
+  const map = createMapScreen({ dom, root: box, win, world, nav, places, guide, settings, act: { close: resume, guideTo, travel, follow: followTour, skip: () => guide.skip(player()), stop: () => guide.stop() } });
   const menus = createMenus({
-    dom, root: box, world, session, settings, input, saves,
+    dom, root: box, world, session, settings, input, saves, places,
     facts: () => ({ started, canRecover: Boolean(player().canRecover), layout, canSetFov }),
     act: {
       resume, quit, openMap,
       start: (id) => begin(id),
       restart: (id) => begin(id),
+      arrival: (id) => directStart(world, session, id),
+      direct: async (id) => {
+        if (!await travel(id)) menus.tell({ ok: false, text: 'Quick travel unavailable. Choose another place or try again on foot.' });
+      },
       recover: () => (session.recover().ok ? { ok: true, text: T.menu.unstuck } : { ok: false, text: T.menu.stillStuck }),
       save: (place) => outcome(store(place), T.saves.saved),
       load: loadWalk,
@@ -226,6 +231,20 @@ export function createUi({ root, world, nav, session, renderer = null, storage =
       preparing.hidden = busy === 0;
       settle();
     }
+  }
+
+  async function travel(id) {
+    if (busy) return false;
+    const r = await whilePreparing(() => goDirect(world, session, id)).catch(() => null);
+    if (!r?.ok) return false;
+    guide.stop();
+    if (!started) enter();
+    else {
+      model.reset();
+      tracker.reset();
+      resume();
+    }
+    return true;
   }
 
   async function begin(id) {

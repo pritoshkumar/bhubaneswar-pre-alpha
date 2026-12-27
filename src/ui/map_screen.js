@@ -1,6 +1,6 @@
-// The map on the whole screen: places and walks at the side, the town beside them. Choosing something here starts guidance
-// or tells a driver where to go; it never moves the player. The world stands still while the map is open.
+// Selection previews a route. Guidance, driver instructions and on-foot quick travel are separate actions.
 import { bbox } from '../shared/poly.js';
+import { eligibleDestination } from './direct.js';
 import { mapCredit } from './about.js';
 import { focusables, trapTab } from './dom.js';
 import { distance, minutes } from './format.js';
@@ -53,9 +53,9 @@ export function createMapScreen({ dom, root, win, world, nav, places, guide, set
     fillList();
   } } });
   const tabs = { places: tabButton('places', T.map.places), walks: tabButton('walks', T.map.walks) };
-  const list = el('ul.list', { id: 'otb-list' });
-  const card = el('div.card', { 'aria-live': 'polite' });
-  const side = el('div.side', {},
+  const list = el('ul.list', { id: 'otb-list', style: { 'min-height': '4em' } });
+  const card = el('div.card', { 'aria-live': 'polite', style: { 'overflow-y': 'auto', 'max-height': '55%', 'flex-shrink': '0' } });
+  const side = el('div.side', { style: { 'overflow-y': 'auto' } },
     el('header', {}, el('h2', { id: 'otb-map' }, T.map.title), el('div.bar', { role: 'tablist' }, tabs.places, tabs.walks), search),
     list, card);
   const zoom = el('div.zoom', {},
@@ -134,6 +134,16 @@ export function createMapScreen({ dom, root, win, world, nav, places, guide, set
       else if (spot !== null) out.push(spot ? el('p.foot', {}, spot) : null);
       else if (gap > FAR) out.push(el('p.foot', {}, T.map.endsBefore(distance(gap, units))));
       out.push(el('div.bar', {}, button(player.mode === 'passenger' ? T.map.tellDriver : T.map.guideMe, () => act.guideTo(goal), { main: true, disabled: !route }), stopButton()));
+      const id = goal.id;
+      if (places.goals.includes(goal) && eligibleDestination(world, nav, id)) {
+        const walking = player.phase === 'foot';
+        const status = el('p.foot', { role: 'status' }, walking
+          ? 'Quick travel ends guidance and puts you on a nearby street or path.'
+          : 'Get off your ride to use quick travel.');
+        out.push(el('div.bar', {}, button('Go straight there', async () => {
+          if (!eligibleDestination(world, nav, id) || !await act.travel(id)) status.textContent = 'No safe arrival available. Try another place or use directions.';
+        }, { disabled: !walking })), status);
+      }
     } else if (chosen?.tour) {
       const { tour } = chosen;
       const [first] = tour.stops;
@@ -153,8 +163,10 @@ export function createMapScreen({ dom, root, win, world, nav, places, guide, set
         refresh();
       }) : null, stopButton()));
     } else out.push(el('p', {}, T.map.pick));
-    out.push(el('p.foot', {}, T.map.staysPut), el('div.bar', {}, button(T.map.back, act.close)));
+    if (!chosen?.goal) out.push(el('p.foot', {}, 'Select a place to preview directions or travel there on foot.'));
+    out.push(el('div.bar', {}, button(T.map.back, act.close)));
     card.replaceChildren(...out.filter(Boolean));
+    card.scrollTop = 0;
   }
 
   const stopButton = () => (guide.active ? button(T.map.stopGuidance, () => {
