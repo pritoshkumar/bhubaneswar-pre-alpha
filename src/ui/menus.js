@@ -55,7 +55,7 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
       return [
         heading(T.title), el('p.lead', {}, T.tagline), message(),
         carryOn ? el('div.bar', {}, carryOn) : null,
-        el('div.bar', {}, link('Choose a destination', 'direct')),
+        el('div.bar', {}, link('Choose a destination', 'direct'), link('Weather / Day & Night', 'weather')),
         ...startChoice(act.start, T.menu.start),
         menu(link(T.menu.settings, 'settings'), link(T.menu.controls, 'controls'), link(T.menu.saves, 'saves'), link(T.menu.about, 'about'), button(T.menu.quit, act.quit)),
         el('p.foot', {}, T.menu.silent),
@@ -66,6 +66,7 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
       heading(T.menu.pause), message(),
       menu(
         button(T.menu.resume, act.resume, { main: true }),
+        link('Weather / Day & Night', 'weather'),
         button([T.map.title, el('small', {}, 'Directions and quick travel')], act.openMap),
         facts().canRecover ? button([T.menu.stuck, el('small', {}, T.menu.stuckNote)], () => tell(act.recover())) : null,
         link(T.menu.saves, 'saves'), link(T.menu.settings, 'settings'), link(T.menu.controls, 'controls'), link(T.menu.restart, 'restart'), link(T.menu.about, 'about'),
@@ -94,10 +95,26 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
 
     restart: () => [heading(T.menu.restart), el('p', {}, T.menu.restartNote), message(), ...startChoice(act.restart, T.menu.again)],
 
+    weather() {
+      const env = session.env;
+      const modelDate = () => isoDate(env.state.date);
+      const mode = env.state.weather.held === false ? 'auto' : env.state.weather.kind;
+      const chooseHour = (hour) => { env.set({ hour, date: modelDate() }); draw(); };
+      const chooseWeather = (kind) => { env.set({ weather: kind, date: modelDate(), over: 0 }); draw(); };
+      return [
+        heading('Weather / Day & Night'),
+        el('p', {}, 'Illustrative model conditions, not a real-weather forecast. Day and Night retain the model date and selected weather.'),
+        el('p', { role: 'status' }, 'Model: ' + longDate(modelDate()) + ' · ' + clock(env.state.hour)),
+        el('div.bar', {}, button('Day (12:00)', () => chooseHour(12)), button('Night (22:00)', () => chooseHour(22))),
+        row('Illustrative weather', choice(T.settings.weatherOptions, mode, chooseWeather)),
+        el('div.bar', {}, back()),
+      ];
+    },
+
     settings() {
       const env = session.env;
       const date = el('p.foot');
-      const showDate = () => setText(date, T.settings.dateNote(longDate(isoDate(env.state.date))));
+      const showDate = () => setText(date, 'Model date: ' + longDate(isoDate(env.state.date)) + '. Weather is illustrative and does not change the selected date.');
       showDate();
       const weather = env.state.weather.held === false ? 'auto' : env.state.weather.kind;
       return [
@@ -106,7 +123,7 @@ export function createMenus({ dom, root, world, session, settings, input, saves,
         row(T.settings.hour, slider({ min: 0, max: 23.75, step: 0.25, value: Math.round(env.state.hour * 4) / 4 }, clock, (hour) => env.set({ hour }))),
         // The world stands still behind this page, so a new weather has to arrive at once to be seen.
         row(T.settings.weather, choice(T.settings.weatherOptions, weather, (kind) => {
-          env.set({ weather: kind, over: 0 });
+          env.set({ weather: kind, date: isoDate(env.state.date), over: 0 });
           showDate();
         })),
         date,
