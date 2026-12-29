@@ -35,39 +35,7 @@ function cushion(b, r, y0, h, lobes) {
 
 /** Neck with crouching lions and small figures under the ribbed cushion, rimmed dome, pot and pennant. Base at y = 0, stone ends at CROWN * r. */
 function crown(b, r, detail, stone, flag) {
-  const seg = [48, 18, 10][detail];
-  const line = (list, n = seg) => b.lathe(0, 0, list.map(([x, y]) => [x * r, y * r]), n);
-  stone();
-  if (detail === 2) {
-    line([[0.64, 0], [0.64, 0.24], [0.96, 0.36], [0.97, 0.64], [0.76, 0.78], [0.76, 0.88], [0.18, 1.06]]);
-    line([[0.12, 1.04], [0.17, 1.26], [0.08, 1.4], [0, CROWN]], 6);
-  } else {
-    line([[0.7, 0], [0.7, 0.04], [0.62, 0.06], [0.62, 0.22], [0.7, 0.27]]);
-    if (detail === 0) cushion(b, r, 0.24 * r, 0.55 * r, 48);
-    else line([[0.64, 0.24], [0.9, 0.3], [0.97, 0.5], [0.88, 0.72], [0.64, 0.79]]);
-    // Upright rim, then a low dome that ends well inside it.
-    line([[0.7, 0.77], [0.77, 0.79], [0.77, 0.88], [0.72, 0.9], [0.58, 0.97], [0.38, 1.03], [0.16, 1.07]]);
-    line([[0.13, 1.05], [0.15, 1.08], [0.09, 1.11], [0.13, 1.19], [0.17, 1.27], [0.165, 1.31], [0.1, 1.34], [0.12, 1.39], [0.085, 1.44], [0.09, 1.47], [0, CROWN]], detail ? 8 : 16);
-    const size = 0.27 * r;
-    for (let k = 0; k < 4; k++) {
-      b.at(trs(0, 0, 0, Math.PI / 4 + (k * Math.PI) / 2), () => b.at(trs(0, 0, 0.8 * r), () => {
-        b.box(-0.3 * size, -0.1 * size, -0.35 * size, 0.3 * size, 0.02 * size, 0.34 * size);
-        guardian(b, size, detail);
-      }));
-      if (detail === 0) onFace(b, k, 0, 0, 0.8 * r, () => {
-        b.box(-0.09 * r, -0.02 * r, -0.07 * r, 0.09 * r, 0.05 * r, 0.07 * r);
-        relief(b, 0.15 * r, 0.24 * r, 0.05 * r, 0.05 * r, { round: true });
-      });
-    }
-  }
-  // Plain staff and cloth at the height they had: no emblem is claimed.
-  const y = CROWN * r - 0.201;
-  b.use('brass').cylinder(0, 0, 0.035 * flag, y, y + flag, 6);
-  b.use('cloth', [196, 60, 34]);
-  const [p, q, t] = [[0.03 * flag, y + 0.95 * flag, 0], [0.03 * flag, y + 0.55 * flag, 0], [0.8 * flag, y + 0.68 * flag, 0.12 * flag]];
-  b.face(q, t, p);
-  b.face(p, t, q);
-  stone();
+  return closeCrown(b,r,detail,stone,flag);
 }
 
 /** Slim miniature of the tower: ribbed shaft of thin courses on a moulded foot, cushion and point. Base width w, height h. */
@@ -194,3 +162,76 @@ export function drawTower(b, { side, height, wall, blind = [], flag, detail, see
     });
   }
 }
+
+function closeCrown(b,r,detail,stone,flag) {
+  const report=()=>{};
+  function part(name,fn) {
+    const start=b.triangleCount;
+    fn();
+    report(name,start,b.triangleCount);
+  }
+  let n=[240,48,12][detail]; const lobes=[60,24,0][detail];
+  const layer=([radius,y,depth=0])=>({y:y*r,ring:Array.from({length:n},(_,i)=>{
+    const a=i*2*Math.PI/n, k=r*radius*(1-depth*(1-Math.abs(Math.sin(lobes*a/2))));
+    return [Math.cos(a)*k,-Math.sin(a)*k];
+  })});
+  let last=[.675,0];
+  function span(name,rows) {
+    part(name,()=>b.loft([last,...rows].map(layer),{crease:.72}));
+    last=rows.at(-1);
+  }
+  stone();
+  const far=detail===2;
+  span('neck',far?[[.64,.26]]:[[.675,.04],[.62,.06],[.62,.245],[.67,.305]]);
+  span('amalaka',far?[[.96,.35],[.99,.53],[.87,.64],[.76,.68]]:
+    [[.86,.338,.038],[.965,.386,.053],[1,.46,.058],[.991,.545,.056],[.95,.604,.052],[.865,.657,.035],[.76,.68]]);
+  span('cap',far?[[.76,.77],[.45,.91],[.145,.965]]:
+    [[.765,.694],[.765,.755],[.72,.768],[.613,.835],[.46,.902],[.29,.944],[.145,.965]]);
+  span('urn',far?[[.085,1.012],[.175,1.22],[.16,1.30],[.1,1.389],[.113,1.426],[.045,CROWN]]:
+    [[.112,.99],[.087,1.014],[.092,1.039],[.139,1.117],[.165,1.199],[.18,1.21],[.18,1.243],[.163,1.255],[.148,1.31],[.102,1.359],[.084,1.37],[.113,1.391],[.113,1.419],[.089,1.445],[.045,CROWN]]);
+  const m=(x,y)=>[x/r,CROWN+y/r];
+  b.use('brass',[134,99,74]);
+  if(!far)part('shoulder',()=>{
+    const bottom=layer(last), step=detail?4:10;
+    n/=step;
+    last=m(.264,.065);
+    const upper=layer(last);
+    const at=(row,i)=>{const [x,z]=row.ring[i%row.ring.length];return [x,row.y,z]};
+    for(let j=0;j<n;j++){
+      for(let k=0;k<step;k++)b.face(at(bottom,j*step+k),at(bottom,j*step+k+1),at(upper,j+(k>=step/2?1:0)));
+      b.face(at(bottom,j*step+step/2),at(upper,j+1),at(upper,j));
+    }
+  });
+  span('metal',far?[m(.12,.29),m(.2,.47),m(.059,.56)]:
+    [m(.147,.232),m(.137,.356),m(.207,.433),m(.212,.48),m(.087,.518),m(.059,.56)]);
+  const top=CROWN*r+flag-.201;
+  span('staff',[m(.059,flag-.201)]);
+  part('tip',()=>b.lathe(0,0,[[.059,top],[0,top]],n));
+  if(!far)part('loop',()=>b.tube([[0,.62,0],[0,.69,-.19],[0,.85,-.31],[0,1.055,-.30],[0,1.18,-.20],[0,1.24,0]].map(([x,y,z])=>[x,CROWN*r+y,z]),.033,detail?5:8,{caps:false}));
+  b.use('cloth',[196,60,34]);
+  function pennant(name,drop,length,width) {
+    part(name,()=>{
+      const y=top-drop;
+      const a=[0,y,0],d=[0,y-width,0],tip=[.22*length,y-.69*width,length];
+      b.face(a,d,tip); b.face(tip,d,a);
+    });
+  }
+  pennant('upperFlag',.055,1.68,.56);
+  pennant('lowerFlag',.78,2.65,.78);
+  stone();
+  if (!far) part('retained',()=>{
+    const size = 0.27 * r;
+    for (let k = 0; k < 4; k++) {
+      b.at(trs(0, 0, 0, Math.PI / 4 + (k * Math.PI) / 2), () => b.at(trs(0, 0, 0.8 * r), () => {
+        b.box(-0.3 * size, -0.1 * size, -0.35 * size, 0.3 * size, 0.02 * size, 0.34 * size);
+        guardian(b, size, detail);
+      }));
+      if (detail === 0) onFace(b, k, 0, 0, 0.8 * r, () => {
+        b.box(-0.09 * r, -0.02 * r, -0.07 * r, 0.09 * r, 0.05 * r, 0.07 * r);
+        relief(b, 0.15 * r, 0.24 * r, 0.05 * r, 0.05 * r, { round: true });
+      });
+    }
+  });
+  stone();
+}
+
