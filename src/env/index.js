@@ -1,4 +1,4 @@
-// Time of day, sun, moon and weather for the real place. No three.js: the simulation and the renderer share this object.
+// Model clock and day/night cycle with illustrative weather.
 //
 //   const env = createEnv({ epochMs, weather, seed, timeScale });
 //   env.step(dt)                       dt in real seconds; the clock moves by dt * timeScale
@@ -12,14 +12,14 @@
 //   moon: { altitude, azimuth, dir, phase, illumination },
 //   weather: { kind, cloud, rain, haze, wet, wind: [x, z], gust, mixing, mist, dust, held }
 // }
-// cloud 0..1 covered part of the sky; rain 0..1 (1 is about 25 mm/h); wet 0..1 how wet surfaces are; wind is the velocity of the
+// Cloud, rain and wetness are visual fractions. Wind is the velocity of the
 // air in m/s at 10 m (it points where the wind blows to); haze 0..1, see extinctionFromHaze() in weather.js; mixing is the depth of
-// the haze layer in metres; mist 0..1 shallow mist above water and fields at dawn; dust 0..1 share of coarse dust.
+// the haze layer in metres. Mist and dust are visual fractions.
 import { istToEpoch, IST_OFFSET_MS, sunPosition } from '../shared/sun.js';
 import { value2 } from '../shared/noise.js';
 import { hash32, makeRng } from '../shared/rng.js';
 import { moonPosition } from './moon.js';
-import { inSeason, PARAMS, smooth01, SPELL_HOURS, spellWeights, TYPICAL_DATE, WEATHER_KINDS, weatherTarget } from './weather.js';
+import { PARAMS, smooth01, SPELL_HOURS, spellWeights, WEATHER_KINDS, weatherTarget } from './weather.js';
 
 export { WEATHER_KINDS } from './weather.js';
 
@@ -173,12 +173,7 @@ export function createEnv({ epochMs = DEFAULT_START, weather = 'auto', seed = 1,
     if (hour !== undefined && !finite(hour)) throw new Error(`hour is not a number: ${hour}`);
     if (scale !== undefined) timeScale = Math.max(0, Number(scale) || 0);
 
-    let day = date !== undefined ? parseDate(date) : { ...state.date };
-    if (wanted !== undefined && wanted !== 'auto' && date === undefined && !inSeason(wanted, day.month)) {
-      // Summer dust under a December sun does not exist: the calendar follows the weather.
-      const [month, d] = TYPICAL_DATE[wanted];
-      day = { year: day.year, month, day: d };
-    }
+    const day = date !== undefined ? parseDate(date) : { ...state.date };
     const h = hour !== undefined ? Math.min(23.9999, Math.max(0, hour)) : state.hour;
     const moved = hour !== undefined || day.year !== state.date.year || day.month !== state.date.month || day.day !== state.date.day;
     if (moved) {
