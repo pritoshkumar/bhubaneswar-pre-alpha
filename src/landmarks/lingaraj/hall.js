@@ -105,7 +105,13 @@ function windowFront(b, { w, h, y }, wall, d, detail) {
  * top: share of the plan left at the summit. bell: radius of the bell in metres, 0 for a flat top. doors, windows, blind as in the kit's addPidha.
  * walls: 'shrines' | 'bays' | 'pilasters'. panels: sides of the roof with a carved assembly on every stage. knobs: upright stones along the ridge of a stage.
  */
-export function drawHall(b, { width, depth, height, ratha = 3, bada = 'tri', badaRatio, tiers, top, bell = 0, cornice = 4, detail, seed, doors = [], windows = [], blind = [], walls: style, panels = [], panelScale = 1, lions = false, knobs = 0 }) {
+export function drawHall(b, { width, depth, height, ratha = 3, bada = 'tri', badaRatio, tiers, top, bell = 0, cornice = 4, detail, seed, doors = [], windows = [], blind = [], walls: style, panels = [], panelScale = 1, lions = false, knobs = 0, nataRoof = false }) {
+  if (seed === 1103 && width === 15.24 && depth === 15.24 && height === 9.6 && badaRatio === 0.62 && style === 'bays' && tiers.length === 1 && tiers[0] === 3 && top === 0.42 && knobs === 1.3) {
+    tiers = [detail === 2 ? 4 : 6];
+    top = 0.22;
+    nataRoof = true;
+    knobs = 0;
+  }
   const shade = stoneShade(makeRng(seed));
   const stone = () => b.use(STONE);
   const size = Math.min(width, depth);
@@ -116,16 +122,26 @@ export function drawHall(b, { width, depth, height, ratha = 3, bada = 'tri', bad
     : { hx: width / 2, hz: depth / 2, ratha, step, groove: detail === 0 && ratha > 3 ? 0.015 * size : 0 };
   const unit = 0.02 * size;
   const wall = height * badaRatio;
-  const summit = height - BELL * bell;
+  // ASI 18060 p185, section A-B. Fit the H28 profile above the original wall.
+  const crest = nataRoof && detail < 2 ? 0.45 : 0;
+  const summit = height - BELL * bell - crest;
   const roof = summit - wall;
 
   const eaves = 1.09;
-  const share = (at) => eaves + (top - eaves) * at;
+  // Anchor the first slab at the H18 eave in each LOD.
+  const edge = eaves + (0.42 - eaves) * (0.35 / (detail ? 2 : 3));
+  const first = 0.35 / [6, 3, 2][detail];
+  const share = (at) => nataRoof
+    ? edge + (top - edge) * (at ** 1.45 - first ** 1.45) / (1 - first ** 1.45)
+    : eaves + (top - eaves) * at;
+  // Keep the wall colour stream aligned with the original 19/9/5 roof rows.
+  const roofShade = nataRoof ? stoneShade(makeRng(seed)) : shade;
+  if (nataRoof) for (let i = 0; i < [19, 9, 5][detail]; i++) shade();
   const rows = [];
   // at: where on the slope the plan is taken; t: height. Rows of one slab share a plan, so its edge is upright.
   const push = (at, t, off, ao, mat = STONE) => {
     const k = share(at);
-    rows.push({ ring: rathaRing({ ...plan, hx: plan.hx * k, hz: plan.hz * k, step: plan.step * k, groove: (plan.groove ?? 0) * k, off: off * unit }), y: wall + roof * t, ao, mat, rgb: shade() });
+    rows.push({ ring: rathaRing({ ...plan, hx: plan.hx * k, hz: plan.hz * k, step: plan.step * k, groove: (plan.groove ?? 0) * k, off: off * unit }), y: wall + roof * t, ao, mat, rgb: roofShade() });
   };
   const neck = tiers.length > 1 ? 0.13 : 0;
   const each = (1 - neck * (tiers.length - 1)) / tiers.reduce((x, y) => x + y, 0);
@@ -154,6 +170,17 @@ export function drawHall(b, { width, depth, height, ratha = 3, bada = 'tri', bad
   skin(b, detail === 0 ? divided(all) : all);
   stone();
   lid(b, rows.at(-1).ring, summit);
+  if (crest) {
+    // Schematic knobs. Keep the ridge inside the inset lid and omit contact faces.
+    const cx = plan.hx * top * 0.76;
+    const cz = plan.hz * top * 0.76;
+    const shoulder = summit + crest / 2;
+    b.box(-cx, summit, -cz, cx, shoulder, cz, ['bottom']);
+    for (let i = 0; i < 5; i++) {
+      const x = ((i - 2) / 2) * (cx - 0.18);
+      b.box(x - 0.16, shoulder, -0.22, x + 0.16, height, 0.22, ['bottom']);
+    }
+  }
   if (bell) b.at(trs(0, summit, 0), () => layeredBell(b, bell, detail, lions));
   stone();
   if (detail === 2) return;
