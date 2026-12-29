@@ -79,6 +79,10 @@ export function spirePlan({ half, step, groove, chase, detail }) {
 
 /** Skin of spirePlan rings: rows [{ ring, y, ao, mat, rgb }] from bottom to top; mat and rgb of a row belong to the band above it. */
 export function roundSkin(b, rows) {
+  return studySkin(b,rows,()=>{});
+}
+
+function stockRoundSkin(b, rows) {
   const base = rows[0].ring.pts;
   const n = base.length;
   const u = [0];
@@ -305,4 +309,85 @@ export function weatherWall(mesh) {
     for (let q = 0; q < 3; q++) mesh.colors[i * 4 + q] = Math.round(mesh.colors[i * 4 + q] * k);
   }
   return mesh;
+}
+
+// Maintain the wall and crown interface rings and the authored course elevations.
+// Offset the faces of the relief separately from their recessed beds.
+function studySkin(b,rows,record){
+  const n=rows[0].ring.pts.length,detail=[156,80,36].indexOf(n),last=rows.length-1;
+  if(detail<0||last!==[190,60,20][detail])throw Error('unexpected shaft');
+  const profile=spirePlan({half:9.4,step:.799,groove:.4888,chase:.94,detail})(1);
+  const bottom=12.1797,height=rows[last].y-bottom;
+  if(detail===2){
+    stockRoundSkin(b,rows.slice(0,2));
+  }
+  const start=b.triangleCount;
+  const bands=rows.map(({ring,y},row)=>{
+    if(row===0||row===last||y<=bottom)return ring.pts;
+    const t=(y-bottom)/height;
+    const k=1-.07*t-.27*t**8;
+    // Full lower spring, then a more pronounced continuous draw towards the neck.
+    const spring=.30*Math.exp(-((t-.096)**2)/.009);
+    const shoulder=.29*Math.sin(Math.PI*t)**2*(1-.5*t);
+    const fade=Math.min(1,t*35,(1-t)*12);
+    const course=Math.floor(row/19)*6+Math.min(5,Math.floor((row%19)/3));
+    const lip=detail===0 ? (row%19>=15 ? [-.12,-.12,.235,.235][row%19-15] :
+        (row%19)%3===0 ? -.092 : (course<5?.23:course%2?.094:.15)) :
+        detail===1 ? [.09,.09,-.04,.09,-.105,.21][row%6] : row%2?.12:-.04;
+    return profile.pts.map(([x,z],j)=>{
+      const side=profile.side[j], [u,v]=TURN[(4-side)%4](x,z);
+      const index=j%(n/4),half=Math.min(index,n/4-index-(detail===1?1:0));
+      // Keep the buried porch-side central projection at its existing setback.
+      if(side===2 && half>=[13,8,4][detail] && y<=27)return ring.pts[j];
+      let dx=0,dz=0;
+      if(detail===0){
+        // Paired deep chases, cambered intermediate piers and a fluted central face.
+        dx=[0,0,0,.03,.04,.04,-.105,-.105,-.045,0,.045,.105,.105,-.04,-.04,-.04,.05,.045,-.07,-.11][half];
+        dz=[0,.035,.105,.105,.06,-.27,-.27,-.07,.025,.11,.025,-.07,-.28,-.28,.02,.14,.14,-.21,-.21,.19][half];
+      }else if(detail===1){
+        dx=[0,.04,.04,-.1,-.1,0,.1,.1,-.04,-.04][half];
+        dz=[.08,.08,-.22,-.22,-.065,.11,-.065,-.22,-.22,.14][half];
+      }
+      const root=detail===0?[5,6,12,13].includes(half):detail===1?[2,3,7,8].includes(half):false;
+      const expansion=fade*(spring+shoulder+lip*(root?.12:1));
+      const corner=half===0&&detail!==1;
+      const shift=corner?expansion*.84:expansion;
+      return TURN[side](u*k+Math.sign(u)*(fade*dx*k+(corner?shift:0)),v*k+shift+dz*k*fade);
+    })
+  });
+  const point=(r,i)=>{const [x,z]=bands[r][i%n];return [x,rows[r].y,z]};
+  const uv=[0];
+  for(let i=0;i<n;i++)uv.push(uv[i]+Math.hypot(...bands[0][i].map((x,j)=>x-bands[0][(i+1)%n][j])));
+  for(let r=detail===2?1:0;r<last;r++){
+    const row=rows[r];b.use(row.mat,row.rgb);
+    const faces=Array.from({length:n},(_,i)=>{
+      const coords=[[r,i],[r,i+1],[r+1,i+1],[r+1,i]];
+      const [a,c,d,e]=coords.map(pair=>point(...pair));
+      const normalOf=(q,w)=>{
+        const u=q.map((x,k)=>x-a[k]),v=w.map((x,k)=>x-a[k]);
+        const face=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+        return face.map(x=>x/Math.hypot(...face));
+      };
+      const one=normalOf(c,d),two=normalOf(d,e);
+      const normal=one.map((x,j)=>x+two[j]);
+      const len=Math.hypot(...normal);
+      if(!(len>1e-9))throw Error('shaft face');
+      return normal.map(x=>x/len);
+    });
+    // Only join ends that the authored spire plan marks round. Never cross a course.
+    const at=i=>{
+      const prev=(i+n-1)%n;
+      const a=row.ring.ends[prev][1],b=row.ring.ends[i][0];
+      if(a[0]!==b[0]||a[1]!==b[1])return null;
+      const shared=faces[prev].map((x,k)=>x+faces[i][k]);
+      return shared.map(x=>x/Math.hypot(...shared));
+    };
+    for(let i=0;i<n;i++){
+      const coords=[[r,i],[r,i+1],[r+1,i+1],[r+1,i]];
+      const left=at(i)||faces[i],right=at((i+1)%n)||faces[i];
+      const ids=coords.map(([j,k])=>b.vertex(...point(j,k),...(k===i?left:right),uv[k],rows[j].y,Math.round(255*row.ring.ao[k%n]*rows[j].ao)));
+      b.tri(ids[0],ids[1],ids[2]).tri(ids[0],ids[2],ids[3]);
+    }
+  }
+  record({start,end:b.triangleCount,n,rows,bands});
 }
