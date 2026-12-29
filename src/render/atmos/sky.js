@@ -1,16 +1,13 @@
 // The sky as it is drawn: the table of light.js with clouds in front of it, sun, moon and stars.
 import {
-  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, CustomBlending, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix3, Mesh, NoColorSpace, OneFactor, Points,
+  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, CustomBlending, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, OneFactor, Points,
   RepeatWrapping, RGBAFormat, ShaderMaterial, UnsignedByteType, ZeroFactor,
 } from '../../../vendor/three/build/three.module.js';
-import { siderealTime } from '../../env/moon.js';
-import { ORIGIN } from '../../shared/geo.js';
 import { makeRng } from '../../shared/rng.js';
 import { COLS, ROWS } from './air.js';
 import { toHalf } from './environment.js';
 import { AIR, airData, SKY } from './glsl.js';
 import { cloudPicture, SIZE } from './patterns.js';
-import { BRIGHT_STARS } from './stars.js';
 
 const CLOUD_HEIGHT = 3500; // metres above the town
 const CLOUD_TILE = 12000; // metres covered by the cloud picture
@@ -102,11 +99,10 @@ void main() {
 export const STAR_VERTEX = /* glsl */ `
 attribute float aBright;
 attribute vec3 aTint;
-uniform mat3 uTurn;
 uniform vec4 uStars; // brightness, veil, size in pixels, time
 varying vec3 vStar;
 void main() {
-	vec3 v = uTurn * position;
+	vec3 v = position;
 	float air = max( v.y, 0.0 ) + 0.025 * exp( - 11.0 * max( v.y, 0.0 ) );
 	float twinkle = 1.0 + 0.35 * sin( uStars.w * ( 5.0 + 3.0 * fract( aBright * 91.7 ) ) + position.x * 431.0 ) * exp( - 4.0 * v.y );
 	vStar = aTint * ( aBright * uStars.x * twinkle * exp( - uStars.y / air ) * step( 0.0, v.y ) );
@@ -258,49 +254,31 @@ export function createDome(sky) {
 
 const FAINT = 420;
 
-/** Unit vector of a star: x towards the vernal equinox, z towards the celestial north pole. */
-export function starDirection(rightAscension, declination) {
-  const c = Math.cos(declination);
-  return [c * Math.cos(rightAscension), c * Math.sin(rightAscension), Math.sin(declination)];
-}
-
-/** Rows of the matrix from star coordinates to east, up, south for a local sidereal time (radians) and a latitude. */
-export function starFrame(sidereal, latitude) {
-  const st = Math.sin(sidereal);
-  const ct = Math.cos(sidereal);
-  const sp = Math.sin(latitude);
-  const cp = Math.cos(latitude);
-  return [[-st, ct, 0], [cp * ct, cp * st, sp], [sp * ct, sp * st, -cp]];
+// Fixed decorative points on a unit sphere, independent of place and date.
+function decorativeField() {
+  const random = makeRng(2026);
+  const position = new Float32Array(3 * FAINT);
+  const tint = new Float32Array(position.length);
+  const bright = new Float32Array(FAINT);
+  for (let i = 0; i < FAINT; i++) {
+    const y = random.range(-1, 1);
+    const radius = Math.sqrt(1 - y * y);
+    const angle = random.next() * Math.PI * 2;
+    position.set([radius * Math.cos(angle), y, radius * Math.sin(angle)], 3 * i);
+    const warmth = random.range(-.12, .12);
+    tint.set([1 + warmth, 1, 1 - warmth], 3 * i);
+    bright[i] = .034 + .15 * random.next() ** 4;
+  }
+  return { position, tint, bright };
 }
 
 export function createStars() {
-  const rng = makeRng(2026);
-  const n = BRIGHT_STARS.length + FAINT;
-  const position = new Float32Array(n * 3);
-  const bright = new Float32Array(n);
-  const tint = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    let ra;
-    let dec;
-    let magnitude;
-    let warm;
-    if (i < BRIGHT_STARS.length) [ra, dec, magnitude, warm] = BRIGHT_STARS[i];
-    else {
-      // MODELLED: evenly scattered faint stars; their number grows as in the real sky, about fourfold per magnitude.
-      ra = rng.range(0, 360);
-      dec = (Math.asin(rng.range(-1, 1)) * 180) / Math.PI;
-      magnitude = 4.4 + Math.log10(Math.max(0.08, rng.next())) / 0.55;
-      warm = rng.range(-0.5, 1);
-    }
-    position.set(starDirection((ra * Math.PI) / 180, (dec * Math.PI) / 180), i * 3);
-    bright[i] = 10 ** (-0.4 * Math.max(magnitude, -0.5) * 0.8); // the brightest are held back a little
-    tint.set([1 + 0.15 * warm, 1, 1 - 0.25 * warm], i * 3);
-  }
+  const { position, tint, bright } = decorativeField();
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setAttribute('aBright', new BufferAttribute(bright, 1));
   geometry.setAttribute('aTint', new BufferAttribute(tint, 3));
-  const uniforms = { uTurn: { value: new Matrix3() }, uStars: { value: new Float32Array(4) } };
+  const uniforms = { uStars: { value: new Float32Array(4) } };
   const material = new ShaderMaterial({
     name: 'atmos-stars', vertexShader: STAR_VERTEX, fragmentShader: STAR_FRAGMENT, uniforms, depthWrite: false, transparent: true, fog: false, toneMapped: false,
     // Adds light and leaves the alpha of the picture alone.
@@ -315,17 +293,11 @@ export function createStars() {
   points.onAfterRender = () => {
     built = true;
   };
-  let turnedAt = NaN;
   return {
     points,
-    write(now, epochMs, time, size) {
+    write(now, _epochMs, time, size) {
       points.visible = now.stars > 0.01 || !built;
       if (!points.visible) return;
-      if (!(Math.abs(epochMs - turnedAt) < 1000)) {
-        turnedAt = epochMs;
-        const [a, b, c] = starFrame(siderealTime(epochMs, ORIGIN.lon), (ORIGIN.lat * Math.PI) / 180);
-        uniforms.uTurn.value.set(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-      }
       const s = uniforms.uStars.value;
       s[0] = 0.09 * now.stars;
       s[1] = now.veil[0];
