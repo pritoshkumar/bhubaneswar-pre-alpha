@@ -174,15 +174,15 @@ export function tower(b, detail, o) {
 
 /** Hall under a stepped pyramid. roof: height of the slabs, crown: bell and pot (0 = none). tiers: number of slabs. */
 export function steppedHall(b, detail, o) {
-  const { w, d = w, wall, roof, crown, tiers = 5, ratha = 3, bada = 'tri', foot = 3, cornice = 2, top = 0.3, overhang = 0.05, look, seed = 1, door, windows = [], niches = [], buried = true } = o;
+  const { w, d = w, wall, roof, crown, tiers = 5, ratha = 3, bada = 'tri', foot = 3, cornice = 2, top = 0.3, overhang = 0.05, look, roofEdgeBand = false, seed = 1, door, windows = [], niches = [], buried = true } = o;
   const p = painter(b, look, seed);
   const size = Math.min(w, d);
   const e = 0.022 * size;
   const plan = planOf(w, d, detail ? 1 : ratha, detail, 0.055);
   const rows = wallRows(p, plan, wall, { kind: bada, e, detail, foot, cornice });
-  const push = (t, off, ao) => {
+  const push = (t, off, ao, band = false) => {
     const k = 1 + 2 * overhang + (top - 1 - 2 * overhang) * t;
-    rows.push(p.row(ribbedRing({ ...plan, hx: plan.hx * k, hz: plan.hz * k, step: plan.step * k, off }, detail === 0 ? 0.6 : 0), wall + roof * t, ao));
+    rows.push(p.row(ribbedRing({ ...plan, hx: plan.hx * k, hz: plan.hz * k, step: plan.step * k, off }, detail === 0 ? 0.6 : 0), wall + roof * t, ao, band));
   };
   const n = [tiers, Math.min(3, tiers), 1][detail];
   for (let i = 0; i < n; i++) {
@@ -191,7 +191,7 @@ export function steppedHall(b, detail, o) {
       push(0.14, 0, 1);
       continue;
     }
-    push((i + 0.02) / n, -1.5 * e, 0.5);
+    push((i + 0.02) / n, -1.5 * e, 0.5, roofEdgeBand);
     push((i + 0.28) / n, 0, 0.95);
     push((i + 0.72) / n, 0, 1);
   }
