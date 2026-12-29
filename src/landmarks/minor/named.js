@@ -174,9 +174,9 @@ function pillaredHall({ at, side, base, height, look }) {
 // 3.40 m long and 4.15 m broad, its roof 1.30 and its crown 0.98 m high; plaster with an ochre-red wash [doc].
 function tirtheswar() {
   return [
-    { kind: 'tower', at: 4.03 - 2.15, w: 4.3, wall: 1.95, spire: 3.35, crown: 1.91, ratha: 5, bada: 'pancha', foot: 1, storeys: 6, look: OCHRE_WASH, seed: 164, medal: 0.24, niches: [0, 1, 3], guard: { t: 0.55, size: 0.42 } },
+    { kind: 'tower', at: 4.03 - 2.15, w: 4.3, wall: 1.95, spire: 3.35, crown: 1.91, ratha: 5, bada: 'pancha', foot: 1, storeys: 6, look: GREY_STONE, seed: 164, medal: 0.24, niches: [0, 1, 3], guard: { t: 0.55, size: 0.42 } },
     { kind: 'block', at: -0.45, w: 2.5, d: 0.6, h: 1.8, look: OCHRE_WASH },
-    { kind: 'hall', at: -4.03 + 1.7, w: 4.15, d: 3.4, wall: 1.85, roof: 1.3, crown: 0.98, tiers: 4, ratha: 3, foot: 1, look: OCHRE_WASH, seed: 185, door: { w: 0.8, h: 1.45 }, windows: [{ side: 1, y: 0.7, w: 0.75, h: 0.6 }, { side: 3, y: 0.7, w: 0.75, h: 0.6 }] },
+    { kind: 'hall', at: -4.03 + 1.7, w: 4.15, d: 3.4, wall: 1.85, roof: 1.3, crown: 0.98, tiers: 4, ratha: 3, foot: 1, look: finish('plaster_stained', [235, 216, 164], [185, 111, 75]), roofEdgeBand: true, seed: 185, door: { w: 0.8, h: 1.45 }, windows: [{ side: 1, y: 0.7, w: 0.75, h: 0.6 }, { side: 3, y: 0.7, w: 0.75, h: 0.6 }] },
   ];
 }
 

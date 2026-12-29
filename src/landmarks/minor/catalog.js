@@ -100,7 +100,7 @@ export const CATALOG = Object.freeze({
   shrine_839662022: {
     centre: 'footprint',
     units: () => [
-      { kind: 'tower', at: 0.25, w: 2.95, d: 2.45, wall: 0.42, spire: 3.35, crown: 1.45, foot: 0, storeys: 5, look: GREY, seed: 65, tip: 'linga', medal: 0.2 },
+      { kind: 'tower', at: 0.25, w: 2.95, d: 2.45, wall: 0.42, spire: 3.35, crown: 1.45, foot: 0, storeys: 5, look: finish('sandstone_dark', [255, 152, 132]), seed: 65, tip: 'linga', medal: 0.2 },
       { kind: 'pit', at: -1.2, w: 1.5, d: 0.5, h: 0.5, look: GREY },
     ],
   },
