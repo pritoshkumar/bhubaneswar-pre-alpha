@@ -216,9 +216,9 @@ export const T = Object.freeze({
     motionOptions: { system: 'As set on this computer', reduced: 'Reduced', full: 'Full' },
     markers: 'Faint marks on the ground along the chosen way',
     hour: 'Time of day',
-    weather: 'Weather',
-    weatherOptions: { auto: 'Changes by itself', clear: 'Clear', haze: 'Winter haze', heat: 'Hot and dusty', overcast: 'Overcast', rain: 'Rain' },
-    dateNote: (date) => `Day in the model: ${date}. It follows the weather you choose, because heat and rain have their seasons.`,
+    weather: 'Illustrative weather',
+    weatherOptions: { auto: 'Changes by itself', clear: 'Clear', haze: 'Haze', heat: 'Hot and dusty', overcast: 'Overcast', rain: 'Rain' },
+    dateNote: (date) => 'Model date: ' + date + '. Choosing weather leaves the date unchanged.',
   },
 
   controls: {
