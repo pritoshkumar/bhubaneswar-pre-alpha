@@ -1,5 +1,5 @@
 import { placement, templeSite } from '../kit/site.js';
-import { precinctSite } from '../kit/precinct.js';
+import { precinctSite } from '../kit/precinct_lingaraj.js';
 import { courtSite } from './court.js';
 import { weatherWall } from './stonework.js';
 import * as temple from './temple.js';
