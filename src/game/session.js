@@ -6,7 +6,11 @@ import { createNav } from '../nav/index.js';
 import { createColliderStream } from './colliders.js';
 import { createDrivers } from './drivers.js';
 import { createLoop, DT } from './loop.js';
-import { startPlaces } from './places.js';
+import { startPlaces, yawTo } from './places.js';
+import { locate as locatePlatform } from '../landmarks/lingaraj/viewing_platform.js';
+import { EYE_HEIGHT } from '../mobility/constants.js';
+import { WALKER_HEIGHT, WALKER_RADIUS } from '../shared/colliders.js';
+import { contains } from '../shared/poly.js';
 
 export { DT } from './loop.js';
 
@@ -151,13 +155,65 @@ export async function createSession({ world, content, nav = createTownNav(world,
     return result;
   }
 
+  // Initial start sheet offers the existing mapped/modelled exterior deck. Keep original
+  // starts used for ride placement, boot and ordinary restarts untouched.
+  const platformId = 'lingaraj_exterior_viewing_platform';
+  let freshMenu = !saved && start == null;
+  const refused = () => ({ ok: false, moved: 0, notes: ['start_refused'] });
+  function platformStart() {
+    if (!freshMenu || state.tick !== 0) return null;
+    const lm = world.landmarks.lingaraj;
+    const points = world.pois.filter(p => String(p.id).includes('11612622070'));
+    if (points.length !== 1 || points[0].id !== 'node/11612622070' || points[0].kind !== 'viewpoint' ||
+        !lm?.osm?.includes(points[0].id) || points[0].x !== -433.637 || points[0].z !== 218.653 ||
+        !content.sites.some(s => s.key === 'lingaraj:viewing_platform')) return null;
+    const deck = locatePlatform(world);
+    if (!deck || deck.height !== 4 || deck.steps !== 16 || deck.y !== 27.127) return null;
+    // P743 local slab station (0, 1.1). Face the mapped landmark like a stock gate start.
+    const x = deck.x + 1.1 * Math.sin(deck.yaw), z = deck.z + 1.1 * Math.cos(deck.yaw);
+    if (!world.inCoverage(x,z) || contains(lm.precinct.ring,x,z)) return null;
+    const yaw = yawTo([x,z],lm.anchor);
+    if (![x,z,yaw].every(Number.isFinite)) return null;
+    return Object.freeze({ id: platformId, name: 'Lingaraj exterior viewing platform (modelled)', x, z, y: deck.y + deck.height, yaw });
+  }
+
+  function deckReady({x,y,z}) {
+    if (!stream.has(x,z) || policy.at(x,z).zone || !policy.access('foot',x,z).ok) return false;
+    const floor = collision.supportAt(x,z,y);
+    const stand = collision.standAt(x,z,y);
+    return floor?.tag === 'lingaraj:viewing_platform' && floor.y === y &&
+      floor.ceiling >= y + WALKER_HEIGHT && stand.ok && stand.y === y &&
+      collision.clearance(x,y+EYE_HEIGHT,z,0.65) >= 0.65 &&
+      collision.near(x,z,x,z).some(c => c.kind === 'prism' && c.walk && c.tag === floor.tag &&
+        c.y1 === y && c.y0 === y - 4.5 && contains(c.ring,x,z)) &&
+      [...state.vehicles,...state.people,...state.animals].every(e =>
+        Math.hypot(e.x-x,e.z-z) > WALKER_RADIUS + (e.size ? Math.hypot(e.size[0],e.size[2])/2 : e.radius ?? 0.45));
+  }
+
   /** A new visit from a public start place: on foot, rides at their stands. A place that does not qualify changes nothing. */
   async function restart(place = home) {
-    const next = placeOf(place);
+    const deck = place === platformId;
+    if (place?.id === platformId) return refused();
+
+    const next = deck ? platformStart() : placeOf(place);
+    if (!next) return refused();
     await stream.prepare([[next.x, next.z], ...requests.map((r) => r.near)]);
+    if (deck && !deckReady(next)) return refused();
+    const previous = deck ? mobility.save() : null;
     collision.setObstacles('moving', []);
     const result = mobility.reset(next);
+    if (deck) {
+      const p = mobility.state;
+      if (!result.ok || result.moved !== 0 || p.mode !== 'foot' || p.phase !== 'foot' ||
+          p.x !== next.x || p.z !== next.z || p.y !== next.y || p.speed !== 0 ||
+          p.pitch !== 0 || p.eye[1] !== next.y + EYE_HEIGHT || p.air !== 0.65 || !deckReady(next)) {
+        if (result.ok) mobility.load(previous);
+        solidNeighbours();
+        return refused();
+      }
+    }
     if (result.ok) {
+      freshMenu = false;
       home = next;
       note();
       settle();
@@ -192,7 +248,10 @@ export async function createSession({ world, content, nav = createTownNav(world,
     nav,
     policy,
     collision,
-    starts,
+    get starts() {
+      const deck = platformStart();
+      return deck ? [...starts, deck] : starts;
+    },
     stands,
     systems,
     telemetry: {
