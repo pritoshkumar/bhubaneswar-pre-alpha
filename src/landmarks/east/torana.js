@@ -83,7 +83,7 @@ function arch(b, detail) {
   const at = (a, [rx, ry], lift = 0) => [Math.cos(a) * (rx + lift), T.spring + Math.sin(a) * (ry + lift)];
   // Outer edge rises slightly in the middle, where the finial stands.
   const crest = (a) => 0.16 * Math.exp(-(((a - Math.PI / 2) / 0.3) ** 2));
-  const band = (lo, hi, z, raise) => {
+  const band = (lo, hi, z, raise, recess = false) => {
     for (let i = 0; i < n; i++) {
       const [a0, a1] = [(i / n) * Math.PI, ((i + 1) / n) * Math.PI];
       const P = [at(a0, lo), at(a0, hi, raise ? crest(a0) : 0), at(a1, hi, raise ? crest(a1) : 0), at(a1, lo)];
@@ -91,15 +91,40 @@ function arch(b, detail) {
       b.quad(f(0, 1), f(1, 1), f(2, 1), f(3, 1));
       b.quad(f(3, -1), f(2, -1), f(1, -1), f(0, -1));
       b.quad(f(1, 1), f(1, -1), f(2, -1), f(2, 1));
-      b.quad(f(0, -1), f(0, 1), f(3, 1), f(3, -1), { ao: [0.7, 0.7, 0.7, 0.7] });
+      if (!recess) {
+        b.quad(f(0, -1), f(0, 1), f(3, 1), f(3, -1), { ao: [0.7, 0.7, 0.7, 0.7] });
+      } else {
+        // Cross-depth rebates in the solid soffit, not openings through the arch.
+        // The original inner opening is preserved at both faces; all recesses lift
+        // the underside into the existing stone envelope. Actual depths are modelled.
+        const prof = soffit(z);
+        const inner = (a, [zz, lift]) => [...at(a, lo, lift), zz];
+        for (let j = 1; j < prof.length; j++) {
+          const k = prof[j - 1], m = prof[j];
+          b.quad(inner(a0, k), inner(a0, m), inner(a1, m), inner(a1, k), { ao: [0.66, 0.66, 0.66, 0.66] });
+        }
+      }
     }
     // Undersides at both springings.
     const y = T.spring;
-    b.quad([lo[0], y, -z], [hi[0], y, -z], [hi[0], y, z], [lo[0], y, z]);
-    b.quad([-hi[0], y, -z], [-lo[0], y, -z], [-lo[0], y, z], [-hi[0], y, z]);
+    if (!recess) {
+      b.quad([lo[0], y, -z], [hi[0], y, -z], [hi[0], y, z], [lo[0], y, z]);
+      b.quad([-hi[0], y, -z], [-lo[0], y, -z], [-lo[0], y, z], [-hi[0], y, z]);
+    } else {
+      const prof = soffit(z);
+      for (let j = 1; j < prof.length; j++) {
+        const [a, p] = prof[j - 1], [c, q] = prof[j];
+        b.quad([lo[0]+p,y,a],[hi[0],y,a],[hi[0],y,c],[lo[0]+q,y,c]);
+        b.quad([-hi[0],y,a],[-lo[0]-p,y,a],[-lo[0]-q,y,c],[-hi[0],y,c]);
+      }
+    }
   };
   const mix = (f) => [0, 1].map((k) => T.inner[k] + (T.outer[k] - T.inner[k]) * f);
-  band(T.inner, T.outer, T.depth / 2, true);
+  // Three internal courses, visible in the 2007 and 2013 photographs.
+  const soffit = z => [[-z,0],[-z*.81,0],[-z*.72,.045],[-z*.52,.045],[-z*.42,.015],
+    [-z*.20,.015],[-z*.12,.068],[z*.12,.068],[z*.20,.015],[z*.42,.015],
+    [z*.52,.045],[z*.72,.045],[z*.81,0],[z,0]];
+  band(T.inner, T.outer, T.depth / 2, true, detail === 0);
   const peak = T.spring + T.outer[1] + crest(Math.PI / 2);
   const seg = [14, 8, 5][detail];
   b.lathe(0, 0, [[0.2, peak - 0.06], [0.24, peak + 0.04], [0.1, peak + 0.1], [0.15, peak + 0.2], [0.05, peak + 0.3], [0, peak + 0.4]], seg);
@@ -107,11 +132,25 @@ function arch(b, detail) {
   if (detail) return;
   band(mix(0.06), mix(0.18), T.depth / 2 + 0.035, false);
   band(mix(0.82), mix(0.95), T.depth / 2 + 0.05, false);
-  for (const z of [1, -1]) {
-    for (const f of [0.2, 0.36, 0.5, 0.64, 0.8]) {
-      const [x, y] = at(f * Math.PI, mix(0.5));
-      b.ellipsoid(x, y, (z * T.depth) / 2, 0.15, 0.15, 0.05, 12, 6);
-      b.ellipsoid(x, y, z * (T.depth / 2 + 0.03), 0.07, 0.07, 0.06, 8, 5);
+  // Real front reads as three framed medallions: high central and two low
+  // springing-side ones. Use original nonfigural recessed-looking relief
+  // instead of five equal round knobs; no deity identities invented.
+  // Ring positions and depths are modelled from the published facing photos.
+  for (const sign of [1,-1]) {
+    for (const [f, rx, ry] of [[.075,.131,.146],[.5,.152,.170],[.925,.131,.146]]) {
+      const [x,y] = at(f * Math.PI,mix(.52));
+      const z=sign*(T.depth/2+.016), ar=14;
+      b.use(STONE,TINT.map(v=>v*.72),.72);
+      b.ellipsoid(x,y,z,rx*.70,ry*.70,.014,10,4);
+      b.use(STONE,TINT);
+      for(const [sc,r] of [[1,.018],[.79,.011]]) {
+        const points=Array.from({length:ar+1},(_,i)=>{
+          const a=2*Math.PI*i/ar;
+          return [x+rx*sc*Math.cos(a),y+ry*sc*Math.sin(a),z+sign*.017];
+        });
+        b.tube(points,r,5,{caps:false});
+      }
+      b.ellipsoid(x,y,z+sign*.016,.042,.051,.014,8,4);
     }
   }
   // Carved concentric vegetal/bead bands on the two visible arch faces. The historic
